@@ -21,6 +21,7 @@
   --color-primary:   #35aee8;
   --color-primary-d: #354be8;
   --brand-grad:      linear-gradient(120deg, #35aee8 0%, #354be8 100%);
+  --header-grad:     linear-gradient(120deg, #f44336 0%, #c62828 100%);
   --color-accent:    #00c853;
   --color-danger:    #F44336;
   --color-danger-d:  #D32F2F;
@@ -67,6 +68,7 @@
   --color-primary:   #5bc8f5;
   --color-primary-d: #7b8ef0;
   --brand-grad:      linear-gradient(120deg, #17324d 0%, #1b2466 100%);
+  --header-grad:     linear-gradient(120deg, #b71c1c 0%, #7f0000 100%);
   --shadow-sm: 0 1px 2px rgba(0,0,0,.5);
   --shadow-md: 0 6px 20px rgba(0,0,0,.55);
   --shadow-lg: 0 16px 40px rgba(0,0,0,.6);
@@ -169,15 +171,16 @@ button { font-family: inherit; cursor: pointer; }
   font-family: var(--font-primary);
   font-size: 14px;
   letter-spacing: .2px;
-  background: var(--brand-grad);
+  background: var(--header-grad);
   color: #fff;
-  box-shadow: 0 2px 12px rgba(20,40,120,.25);
+  box-shadow: 0 2px 12px rgba(140,20,20,.3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: background .3s ease;
 }
-.logo em { font-style: normal; opacity: .8; font-weight: 400; }
+.logo em { font-style: normal; color: #fff; font-weight: 400; }
+.logo strong { color: #fff; }
 .logo strong { font-weight: 600; }
 @media (max-width: 380px) { .logo em { display: none; } }
 
@@ -462,6 +465,10 @@ body.nav-open::before {
 }
 .power::-webkit-scrollbar { display: none; }
 .power > a { flex: 0 0 auto; }
+/* Centre the chips when they fit; auto margins (unlike justify-content:center)
+   still let the row scroll to its first chip when it overflows */
+.power > a:first-of-type { margin-left: auto; }
+.power > a:last-of-type  { margin-right: auto; }
 .power .white, .power .blue, .power .red, .power .green, .power .yellow, .power .purple { box-shadow: none; }
 
 /* ---------- Live clock ---------- */

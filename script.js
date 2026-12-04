@@ -32,7 +32,7 @@ function applyTheme(dark) {
   if (btn)  btn.setAttribute('aria-pressed', String(dark));
   if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0d0f13' : '#354be8');
+  if (meta) meta.setAttribute('content', dark ? '#7f0000' : '#d32f2f');
 }
 
 function toggleDarkMode() {
