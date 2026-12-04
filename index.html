@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#354be8">
   <meta name="description" content="Tamil flash news updates">
   <meta name="google" content="notranslate">
   <meta name="mobile-web-app-capable" content="yes">
@@ -27,13 +27,39 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png">
   <meta name="apple-mobile-web-app-title" content="TeaKadai">
-  <!-- iOS splash screens -->
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Apply saved theme + default query before first paint -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tk-theme');
+        if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+      if (!/[#&]gsc\.q=/.test(location.hash)) {
+        history.replaceState(null, '', location.pathname + location.search + '#gsc.tab=0&gsc.q=tamilnadu%20&gsc.sort=date');
+      }
+      // Google CSE callbacks: skeleton while the first page loads, dim while a new query loads
+      window.__gcse = {
+        searchCallbacks: {
+          web: {
+            starting: function () { document.documentElement.classList.add('tk-loading'); },
+            rendered: function () {
+              document.documentElement.classList.remove('tk-loading');
+              if (window.tkHideSkeleton) tkHideSkeleton();
+            }
+          }
+        }
+      };
+    })();
+  </script>
 
   <!-- Google Fonts: preconnect first for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"  href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&display=swap">
+  <link rel="stylesheet"  href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap">
   <link rel="stylesheet"  href="https://fonts.googleapis.com/icon?family=Material+Icons">
 
   <link rel="stylesheet" href="/style.css">
@@ -52,54 +78,47 @@
 </head>
 <body>
 
-  <!-- ===== Fixed Top Bar ===== -->
+  <!-- ===== Top app bar ===== -->
   <button id="myBtnn" onclick="openNav()" aria-label="Open menu">
     <i class="material-icons" aria-hidden="true">menu</i>
     <img src="https://raw.githubusercontent.com/GravityNull/blog/refs/heads/master/assets/img/uploads/Gravitynull.png"
-         alt="TeaKadai" width="22" height="22" loading="lazy">
+         alt="" width="26" height="26">
   </button>
 
   <div class="logo" role="banner">
     <em>TeaKadai News from</em>&nbsp;<strong>GravityNull</strong>
   </div>
 
-  <button id="ptBtn" onclick="toggleDarkMode()" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="true">
-    <i class="material-icons" id="darkModeIcon" aria-hidden="true">dark_mode</i>
-  </button>
-
-
-  <button id="myBtn" onclick="topFunction()" title="Scroll to top &amp; Search" aria-label="Search">
+  <button id="myBtn" onclick="topFunction()" title="Back to top" aria-label="Back to top" style="display:none">
     <i class="material-icons" aria-hidden="true">arrow_upward</i>
   </button>
 
-  <!-- ===== Snackbar (refresh notice) ===== -->
-  <!-- <div id="snackbar">
-    <a href="#" onclick="window.location.reload(true); return false;" class="white">
-      <span id="clockbox"></span>
-    </a>
-  </div> -->
+  <button id="ptBtn" onclick="toggleDarkMode()" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+    <i class="material-icons" id="darkModeIcon" aria-hidden="true">dark_mode</i>
+  </button>
+
+  <div class="progress-bar" id="myBar" role="progressbar" aria-label="Reading progress"></div>
 
   <!-- ===== Ribbon (ads-free notice + cartoons) ===== -->
   <div class="ribbon" role="complementary">
     <button class="accordion" aria-expanded="false">
-      This WebApp is 100% Ads&#8209;free &nbsp;:-)
+      ☕ 100% Ads&#8209;free WebApp · tap for cartoons
     </button>
     <div class="panel">
       <a href="/cartoons" target="_self">
         <img src="https://raw.githubusercontent.com/GravityNull/blog/refs/heads/master/assets/img/uploads/teakadai.jpg"
              alt="GravityNull Cartoons" loading="lazy">
       </a>
-      <div style="text-align:center; padding: 8px 0 4px;">
+      <div style="text-align:center; padding: 10px 0 12px;">
         <a href="/cartoons" class="contact" target="_self">
-          <strong>View All Cartoons</strong>
+          <strong>View all cartoons</strong>
         </a>
       </div>
-      <p style="font-size:10px; text-align:center; margin:4px 0;">
-        – click the smiley above to close –
-      </p>
     </div>
   </div>
-<br>
+
+  <br>
+
   <!-- ===== Side Navigation ===== -->
   <nav id="mySidenav" class="sidenav" aria-label="Side menu">
     <button class="closebtn1" onclick="closeNav()" aria-label="Close menu">&times;</button>
@@ -110,126 +129,86 @@
     </div>
   </nav>
 
-  <!-- ===== Tab Bar (bottom navigation) ===== -->
-  <div class="header" role="navigation" aria-label="Main navigation">
-    <div class="progress-container">
-    </div>
-      <div class="progress-bar" id="myBar" role="progressbar" aria-valuenow="0"></div>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=tamilnadu%20&amp;gsc.sort=date" onclick="topFunction()">
-      <button class="tablink" onclick="openPage('Home', this, 'red')" id="defaultOpen">
-        <i class="material-icons" aria-hidden="true">local_florist</i>
-        <b>Tamil</b>
-      </button>
+  <!-- ===== Bottom tab bar ===== -->
+  <nav class="header" aria-label="News categories">
+    <a class="tablink" href="/#gsc.tab=0&amp;gsc.q=tamilnadu%20&amp;gsc.sort=date"
+       data-q="tamilnadu" data-color="#e53935" onclick="topFunction()">
+      <i class="material-icons" aria-hidden="true">local_florist</i>
+      <b>Tamil</b>
     </a>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=tech%20&amp;gsc.sort=date" onclick="topFunction()">
-      <button class="tablink" onclick="openPage('Tech', this, '#00C853')">
-        <i class="material-icons" aria-hidden="true">devices</i>
-        <b>Tech</b>
-      </button>
+    <a class="tablink" href="/#gsc.tab=0&amp;gsc.q=tech%20&amp;gsc.sort=date"
+       data-q="tech" data-color="#00a844" onclick="topFunction()">
+      <i class="material-icons" aria-hidden="true">devices</i>
+      <b>Tech</b>
     </a>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=movies%20&amp;gsc.sort=date" onclick="topFunction()">
-      <button class="tablink" onclick="openPage('Cinema', this, '#00aba4')">
-        <i class="material-icons" aria-hidden="true">local_movies</i>
-        <b>Cinema</b>
-      </button>
+    <a class="tablink" href="/#gsc.tab=0&amp;gsc.q=movies%20&amp;gsc.sort=date"
+       data-q="movies" data-color="#00a19a" onclick="topFunction()">
+      <i class="material-icons" aria-hidden="true">local_movies</i>
+      <b>Cinema</b>
     </a>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=world%20&amp;gsc.sort=date" onclick="topFunction()">
-      <button class="tablink" onclick="openPage('World', this, '#1565C0')">
-        <i class="material-icons" aria-hidden="true">public</i>
-        <b>World</b>
-      </button>
+    <a class="tablink" href="/#gsc.tab=0&amp;gsc.q=world%20&amp;gsc.sort=date"
+       data-q="world" data-color="#1e66d0" onclick="topFunction()">
+      <i class="material-icons" aria-hidden="true">public</i>
+      <b>World</b>
     </a>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=market%20&amp;gsc.sort=date" onclick="topFunction()">
-      <button class="tablink" onclick="openPage('Chat', this, '#9900ab')">
-        <i class="material-icons" aria-hidden="true">message</i>
-        <b>Market</b>
-      </button>
+    <a class="tablink" href="/#gsc.tab=0&amp;gsc.q=market%20&amp;gsc.sort=date"
+       data-q="market" data-color="#9c27b0" onclick="topFunction()">
+      <i class="material-icons" aria-hidden="true">trending_up</i>
+      <b>Market</b>
     </a>
-  </div>
+  </nav>
 
-  <!-- ===== Quick Tags Bar ===== -->
-  <div class="power" role="navigation" aria-label="Quick topic tags" style="justify-content: center;">
+  <!-- ===== Quick tags (scrolls sideways on small screens) ===== -->
+  <nav class="power" aria-label="Quick topic tags">
     <a href="/#gsc.tab=0&amp;gsc.q=தேர்தல்%20&amp;gsc.sort=date" onclick="topFunction()">
-      <span class="green"><b>#தேர்தல்</b></span></a>
-
-    <a href="/#gsc.tab=0&amp;gsc.q=கொரோனா%20&amp;gsc.sort=date" onclick="topFunction()">
-      <span class="red"><b>#கொரோனா</b></span></a>
-
+      <span class="green">#தேர்தல்</span></a>
     <a href="/#gsc.tab=0&amp;gsc.q=இன்று%20&amp;gsc.sort=date" onclick="topFunction()">
-      <span class="yellow"><b>#இன்று</b></span></a>
-
+      <span class="yellow">#இன்று</span></a>
     <a href="/#gsc.tab=0&amp;gsc.q=%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AE%95%E0%AE%AE%E0%AF%8D%20&amp;gsc.sort=date" onclick="topFunction()">
-      <span class="purple"><b>#தமிழகம்</b></span></a>
-  </div>
+      <span class="purple">#தமிழகம்</span></a>
+    <a href="/#gsc.tab=0&amp;gsc.q=சென்னை%20&amp;gsc.sort=date" onclick="topFunction()">
+      <span class="blue">#சென்னை</span></a>
+    <a href="/#gsc.tab=0&amp;gsc.q=கொரோனா%20&amp;gsc.sort=date" onclick="topFunction()">
+      <span class="red">#கொரோனா</span></a>
+    <a href="/search"><span class="white">More topics →</span></a>
+  </nav>
 
-  <!-- ===== Live Clock ===== -->
-  <div class="clock" aria-live="polite" aria-atomic="true" id="clockDisplay"></div>
+  <!-- ===== Live clock ===== -->
+  <div class="clock" aria-hidden="true" id="clockDisplay"></div>
 
-  <!-- ===== Info Button + Panel ===== -->
-  <!-- <button class="chat" aria-expanded="false" aria-controls="infopanel" aria-label="Info">
-    <i class="material-icons" aria-hidden="true">info</i>
-  </button> -->
+  <!-- ===== Main content ===== -->
+  <main class="content content--ribbon">
 
-  <div class="chatpanel" id="infopanel" role="dialog" aria-label="App info">
-    <h3 style="margin-top:0;">Hello Friends :D</h3>
-    <p>
-      All news links are fetched from trusted third-party news websites via
-      Google&rsquo;s CSE API.<br><br>
-      Take a screenshot to share a news item with friends.<br><br>
-      Click the <strong>i</strong> button again to close.
-    </p>
-    <hr>
-    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-      <a href="/about.html" class="green"><b>About this App</b></a>
-      <a href="https://fb.com/roobenk" target="_blank" rel="noopener noreferrer" class="blue"><b>Contact Dev.</b></a>
-    </div>
-  </div>
-
-  <!-- ===== Main Content ===== -->
-  <main class="content">
-
-    <!-- PWA install prompt -->
-    <div style="text-align:center; margin-bottom:8px;">
-      <button id="pwa-install" aria-label="Install TeaKadai app"
-              style="display:none; align-items:center; gap:8px; margin:0 auto;
-                     padding:8px 18px; background:#354be8; color:#fff; border:none;
-                     border-radius:24px; font-size:14px; font-weight:600; cursor:pointer;">
-        📲 Install App – 1 MB &amp; 100% ads&#8209;free
+    <!-- PWA install prompt (shown by script.js when installable) -->
+    <div style="text-align:center;">
+      <button id="pwa-install" class="tk-install" aria-label="Install TeaKadai app">
+        <i class="material-icons" aria-hidden="true">install_mobile</i>
+        Install app · 1 MB &amp; ads&#8209;free
       </button>
     </div>
 
-    <!-- Trending topic links -->
-     <center>
-    <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content: center;">
-      <a href="/#gsc.tab=0&amp;gsc.q=election%20&amp;gsc.sort=date">
-        <span class="red"><b>Election 📰</b></span></a>
-      <a href="/#gsc.tab=0&amp;gsc.q=politics%20&amp;gsc.sort=date">
-        <span class="blue"><b>Politics 💬</b></span></a>
-      <a href="/#gsc.tab=0&amp;gsc.q=just%20in%20&amp;gsc.sort=date">
-        <span class="yellow"><b>#JustIn 📺</b></span></a>
-      <a href="/#gsc.tab=0&amp;gsc.q=வானிலை%20&amp;gsc.sort=date">
-        <span class="blue"><b>வானிலை 🌦️</b></span></a>
-      <a href="/#gsc.tab=0&amp;gsc.q=அறிக்கை%20&amp;gsc.sort=date">
-        <span class="green"><b>அறிக்கை 📣</b></span></a>
+    <!-- Trending topics -->
+    <div class="chip-row" aria-label="Trending topics">
+      <a href="/#gsc.tab=0&amp;gsc.q=election%20&amp;gsc.sort=date"><span class="red">📰 Election</span></a>
+      <a href="/#gsc.tab=0&amp;gsc.q=politics%20&amp;gsc.sort=date"><span class="blue">💬 Politics</span></a>
+      <a href="/#gsc.tab=0&amp;gsc.q=just%20in%20&amp;gsc.sort=date"><span class="yellow">📺 #JustIn</span></a>
+      <a href="/#gsc.tab=0&amp;gsc.q=வானிலை%20&amp;gsc.sort=date"><span class="blue">🌦️ வானிலை</span></a>
+      <a href="/#gsc.tab=0&amp;gsc.q=அறிக்கை%20&amp;gsc.sort=date"><span class="green">📣 அறிக்கை</span></a>
     </div>
-    </center>
 
-    <!-- Tab content sections – all share one CSE instance -->
-    <div id="Home"   class="tabcontent"><gcse:search></gcse:search></div>
-    <div id="Tech"   class="tabcontent"><gcse:search></gcse:search></div>
-    <div id="Cinema" class="tabcontent"><gcse:search></gcse:search></div>
-    <div id="World"  class="tabcontent"><gcse:search></gcse:search></div>
-    <div id="Chat"   class="tabcontent"><gcse:search></gcse:search></div>
+    <!-- One shared Google CSE widget; tabs and chips drive it via the URL hash -->
+    <div class="gcse-search"></div>
+
+    <!-- Loading skeleton until the first results render -->
+    <div class="tk-skeleton" id="tkSkeleton" aria-hidden="true">
+      <div class="tk-skel-card"><div><div class="tk-skel-line sm"></div><div class="tk-skel-line lg"></div><div class="tk-skel-line"></div><div class="tk-skel-line"></div></div><div class="tk-skel-thumb"></div></div>
+      <div class="tk-skel-card"><div><div class="tk-skel-line sm"></div><div class="tk-skel-line lg"></div><div class="tk-skel-line"></div><div class="tk-skel-line"></div></div><div class="tk-skel-thumb"></div></div>
+      <div class="tk-skel-card"><div><div class="tk-skel-line sm"></div><div class="tk-skel-line lg"></div><div class="tk-skel-line"></div><div class="tk-skel-line"></div></div><div class="tk-skel-thumb"></div></div>
+    </div>
 
   </main>
 
   <!-- ===== Scripts ===== -->
-  <!-- Google CSE – initialised once -->
   <script>
     (function() {
       var cx = '003234057910183980416:geop3oezqse';
@@ -241,11 +220,10 @@
   </script>
 
   <!-- AddToAny copy-link widget -->
-  <div class="a2a_kit a2a_kit_size_20 a2a_floating_style a2a_vertical_style" style="left:-1px;bottom:130px;">
+  <div class="a2a_kit a2a_kit_size_20 a2a_floating_style a2a_vertical_style" style="left:6px; bottom:150px;">
     <a class="a2a_button_copy_link"></a>
   </div>
 
-  <!-- Main app script -->
   <script src="/script.js" defer></script>
 
 </body>

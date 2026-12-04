@@ -1,5 +1,5 @@
 ﻿/* ================================================================
-   TeaKadai – GravityNull  |  script.js  (revamped 2026)
+   TeaKadai – GravityNull  |  script.js  (UI polish, Dec 2026)
    ================================================================ */
 
 /* ---------- Service Worker Registration ---------- */
@@ -15,7 +15,6 @@ if ('serviceWorker' in navigator) {
               // New SW available – send skip-waiting message
               sw.postMessage({ type: 'SKIP_WAITING' });
             }
-            console.log('[SW] state:', this.state);
           };
         };
       })
@@ -28,10 +27,12 @@ const DARK_KEY = 'tk-theme';
 
 function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  const btn  = document.getElementById('myBtn');
+  const btn  = document.getElementById('ptBtn');
   const icon = document.getElementById('darkModeIcon');
   if (btn)  btn.setAttribute('aria-pressed', String(dark));
   if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0d0f13' : '#354be8');
 }
 
 function toggleDarkMode() {
@@ -52,18 +53,21 @@ function toggleDarkMode() {
   }
 })();
 
+// Sync the toggle icon once the DOM exists (theme may already be set by an inline head script)
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+});
+
 /* ---------- PWA Install Prompt ---------- */
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredPrompt = e;
-  console.log('[PWA] Install prompt captured');
   showInstallButton();
 });
 
 window.addEventListener('appinstalled', () => {
-  console.log('[PWA] App installed');
   deferredPrompt = null;
   const btn = document.querySelector('#pwa-install');
   if (btn) btn.style.display = 'none';
@@ -72,37 +76,41 @@ window.addEventListener('appinstalled', () => {
 function showInstallButton() {
   const btn = document.querySelector('#pwa-install');
   if (!btn || !deferredPrompt) return;
-  btn.style.display = 'flex';
+  btn.style.display = 'inline-flex';
   btn.addEventListener('click', async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log('[PWA] User choice:', outcome);
+    await deferredPrompt.userChoice;
     deferredPrompt = null;
     btn.style.display = 'none';
   }, { once: true });
 }
 
 /* ---------- Scroll: progress bar + back-to-top visibility ---------- */
-window.addEventListener('scroll', onScroll, { passive: true });
+let scrollTicking = false;
+window.addEventListener('scroll', () => {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(() => { onScroll(); scrollTicking = false; });
+}, { passive: true });
 
 function onScroll() {
-  // Progress bar
   const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
   const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
   const bar = document.getElementById('myBar');
-  if (bar && height > 0) bar.style.width = ((winScroll / height) * 100) + '%';
+  if (bar) bar.style.width = height > 0 ? ((winScroll / height) * 100) + '%' : '0%';
 
-  // Home button visibility (show when scrolled > 20px)
-  const homeBtn = document.getElementById('myBtn');
-  if (homeBtn) homeBtn.style.display = winScroll > 20 ? 'flex' : 'none';
+  // Back-to-top button only appears once scrolled; a Home link (inside <a>) stays visible
+  const topBtn = document.getElementById('myBtn');
+  if (topBtn && !topBtn.closest('a')) topBtn.style.display = winScroll > 200 ? 'flex' : 'none';
 }
+document.addEventListener('DOMContentLoaded', onScroll);
 
 /* ---------- Scroll to top ---------- */
 function topFunction() {
-  document.body.scrollTop = 0;
-  document.documentElement.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 /* ---------- Snackbar / Toast ---------- */
 function showSnackbar() {
   var x = document.getElementById("snackbar");
@@ -112,20 +120,51 @@ function showSnackbar() {
 }
 
 /* ---------- Tab Navigation ---------- */
+function setActiveTab(elmnt, color) {
+  const links = document.getElementsByClassName('tablink');
+  for (let i = 0; i < links.length; i++) {
+    links[i].classList.remove('active');
+    links[i].removeAttribute('aria-current');
+    links[i].style.backgroundColor = '';
+  }
+  if (!elmnt) return;
+  elmnt.classList.add('active');
+  elmnt.setAttribute('aria-current', 'page');
+  if (color) elmnt.style.setProperty('--tab-color', color);
+}
+
+// Legacy pages: one .tabcontent block per tab
 function openPage(pageName, elmnt, color) {
   const tabs = document.getElementsByClassName('tabcontent');
   for (let i = 0; i < tabs.length; i++) tabs[i].style.display = 'none';
-
-  const links = document.getElementsByClassName('tablink');
-  for (let i = 0; i < links.length; i++) links[i].style.backgroundColor = '';
-
   const page = document.getElementById(pageName);
   if (page) page.style.display = 'block';
-  if (elmnt) elmnt.style.backgroundColor = color;
+  setActiveTab(elmnt, color);
 }
 
-// Open default tab
+// Current CSE query from the URL hash (#gsc.q=...)
+function currentQuery() {
+  const m = /[#&]gsc\.q=([^&]*)/.exec(location.hash);
+  if (!m) return '';
+  let q = m[1];
+  try { q = decodeURIComponent(q.replace(/\+/g, ' ')); } catch (_) {}
+  return q.trim().toLowerCase();
+}
+
+// Pages whose tabs carry data-q share one CSE widget: highlight the tab for the current query
+function syncTabsToQuery() {
+  const tabs = document.querySelectorAll('.tablink[data-q]');
+  if (!tabs.length) return false;
+  const q = currentQuery();
+  let match = null;
+  tabs.forEach(t => { if (t.dataset.q.toLowerCase() === q) match = t; });
+  setActiveTab(match, match && match.dataset.color);
+  return true;
+}
+window.addEventListener('hashchange', syncTabsToQuery);
+
 document.addEventListener('DOMContentLoaded', () => {
+  if (syncTabsToQuery()) return;
   const def = document.getElementById('defaultOpen');
   if (def) def.click();
 });
@@ -133,12 +172,22 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ---------- Side Navigation ---------- */
 function openNav() {
   const nav = document.getElementById('mySidenav');
-  if (nav) nav.style.width = '355px';
+  if (!nav) return;
+  nav.style.width = '355px';
+  document.body.classList.add('nav-open');
 }
 function closeNav() {
   const nav = document.getElementById('mySidenav');
   if (nav) nav.style.width = '0';
+  document.body.classList.remove('nav-open');
 }
+// Tap outside the drawer or press Esc to close it
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('nav-open')) return;
+  if (e.target.closest('#mySidenav, #myBtnn')) return;
+  closeNav();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
 
 /* ---------- Info Panel Toggle ---------- */
 (function () {
@@ -183,9 +232,8 @@ function updateClock() {
   h = h % 12 || 12;
   const m = String(d.getMinutes()).padStart(2, '0');
   const s = String(d.getSeconds()).padStart(2, '0');
-  const text = `${h}:${m}:${s} ${ampm}  ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  const text = `${h}:${m}:${s} ${ampm} · ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
-  // Update both clock display elements
   ['clockbox', 'clockDisplay'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -194,3 +242,16 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 1000);
+
+/* ---------- Search results: loading skeleton ---------- */
+// Called from the window.__gcse callbacks defined inline on search pages
+function tkShowSkeleton() {
+  const sk = document.getElementById('tkSkeleton');
+  if (sk) sk.hidden = false;
+}
+function tkHideSkeleton() {
+  const sk = document.getElementById('tkSkeleton');
+  if (sk) sk.hidden = true;
+}
+// Never leave the skeleton up if CSE is blocked or slow
+setTimeout(tkHideSkeleton, 10000);
