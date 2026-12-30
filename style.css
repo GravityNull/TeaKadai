@@ -510,6 +510,67 @@ body.nav-open::before {
 .power > a:last-of-type  { margin-right: auto; }
 .power .white, .power .blue, .power .red, .power .green, .power .yellow, .power .purple { box-shadow: none; }
 
+/* ---------- Topic bar: expand arrow + "all topics" panel ---------- */
+.tk-tags-toggle {
+  display: none;
+  position: sticky;               /* stays pinned at the bar's right end while pills scroll */
+  right: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  z-index: 1;
+  /* soft fade over pills sliding underneath, and a solid strip covering the bar padding to its right */
+  box-shadow: -14px 0 12px -2px color-mix(in srgb, var(--surface) 92%, transparent),
+              10px 0 0 1px var(--surface);
+  transition: background-color var(--transition), transform var(--transition);
+}
+.tk-tags-toggle:hover  { background: var(--surface-2); }
+.tk-tags-toggle:active { transform: scale(.92); }
+.tk-tags-toggle .material-icons { font-size: 20px; transition: transform .25s var(--ease); }
+.power.has-overflow .tk-tags-toggle,
+.power.is-open .tk-tags-toggle { display: inline-flex; }
+
+/* Expanded: the bar grows upward into a panel with every pill */
+.power.is-open {
+  height: auto;
+  max-height: min(60vh, 340px);
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px 48px 14px 14px;
+  border-radius: var(--radius-md);
+  scroll-snap-type: none;
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  animation: tkTagsOpen .22s var(--ease);
+}
+.power.is-open > a:first-of-type,
+.power.is-open > a:last-of-type { margin: 0; }
+.power.is-open .tk-tags-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: none;
+}
+.power.is-open .tk-tags-toggle .material-icons { transform: rotate(180deg); }
+@keyframes tkTagsOpen {
+  from { opacity: .4; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1;  transform: translateX(-50%); }
+}
+[data-theme="dark"] .power.is-open { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+/* Keep the floating share button out of the way while the panel is open */
+body:has(.power.is-open) .a2a_floating_style { opacity: 0; pointer-events: none; }
+
 /* ---------- Live clock ---------- */
 .clock {
   position: fixed;

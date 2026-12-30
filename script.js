@@ -236,6 +236,59 @@ function syncChipsToQuery() {
 window.addEventListener('hashchange', syncChipsToQuery);
 document.addEventListener('DOMContentLoaded', syncChipsToQuery);
 
+/* ---------- Topic bar: arrow button expands it to show every pill ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.power').forEach((bar, i) => {
+    if (!bar.querySelector('a')) return;
+    if (!bar.id) bar.id = 'tkTopics' + (i || '');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tk-tags-toggle';
+    btn.setAttribute('aria-controls', bar.id);
+    btn.innerHTML = '<i class="material-icons" aria-hidden="true">expand_less</i>';
+    bar.appendChild(btn);
+
+    // Only offer the arrow when the pills don't all fit on one line
+    const updateOverflow = () => {
+      if (bar.classList.contains('is-open')) return;
+      bar.classList.remove('has-overflow');
+      bar.classList.toggle('has-overflow', bar.scrollWidth > bar.clientWidth + 1);
+    };
+
+    const setOpen = open => {
+      bar.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Collapse topics' : 'Show all topics');
+      btn.title = open ? 'Collapse' : 'All topics';
+      if (open) {
+        bar.scrollTop = 0;
+      } else {
+        updateOverflow();
+        syncChipsToQuery(); // bring the selected pill back into view
+      }
+    };
+    setOpen(false);
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      setOpen(!bar.classList.contains('is-open'));
+    });
+    // Picking a pill closes the panel
+    bar.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+    // So does tapping elsewhere or pressing Esc
+    document.addEventListener('click', e => {
+      if (bar.classList.contains('is-open') && !bar.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && bar.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+    });
+
+    window.addEventListener('resize', updateOverflow, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateOverflow);
+  });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   if (syncTabsToQuery()) return;
   const def = document.getElementById('defaultOpen');
