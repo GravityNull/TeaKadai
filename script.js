@@ -25,33 +25,83 @@ if ('serviceWorker' in navigator) {
 /* ---------- Dark Mode Toggle ---------- */
 const DARK_KEY = 'tk-theme';
 
-function applyTheme(dark) {
-  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  const btn  = document.getElementById('ptBtn');
-  const icon = document.getElementById('darkModeIcon');
-  if (btn)  btn.setAttribute('aria-pressed', String(dark));
-  if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#7f0000' : '#d32f2f');
+const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function savedTheme() {
+  try { return localStorage.getItem(DARK_KEY); } catch (_) { return null; }
 }
 
-function toggleDarkMode() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const next = !isDark;
-  applyTheme(next);
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  // Only the real toggle carries #darkModeIcon; on legacy pages #ptBtn is a search button
+  const icon = document.getElementById('darkModeIcon');
+  const btn  = icon && icon.closest('button');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+  if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
+  // Browser / status-bar colour follows the header
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta && document.head) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+  }
+  if (meta) meta.setAttribute('content', dark ? '#5c0f12' : '#d32f2f');
+}
+
+function toggleDarkMode(e) {
+  const next = document.documentElement.getAttribute('data-theme') !== 'dark';
   try { localStorage.setItem(DARK_KEY, next ? 'dark' : 'light'); } catch (_) {}
+
+  const icon = document.getElementById('darkModeIcon');
+  const btn  = icon && icon.closest('button');
+  if (btn) { btn.classList.remove('tk-spin'); void btn.offsetWidth; btn.classList.add('tk-spin'); }
+
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { applyTheme(next); return; }
+
+  // Circular reveal from the toggle where View Transitions exist
+  if (document.startViewTransition) {
+    const r = btn ? btn.getBoundingClientRect() : { left: innerWidth, top: 0, width: 0, height: 0 };
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => applyTheme(next));
+    vt.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => {});
+    return;
+  }
+
+  // Fallback: briefly transition colours everywhere
+  const root = document.documentElement;
+  root.classList.add('tk-theme-anim');
+  applyTheme(next);
+  clearTimeout(toggleDarkMode._t);
+  toggleDarkMode._t = setTimeout(() => root.classList.remove('tk-theme-anim'), 400);
 }
 
 // Restore saved preference (or honour OS preference)
 (function () {
-  let saved;
-  try { saved = localStorage.getItem(DARK_KEY); } catch (_) {}
-  if (saved) {
-    applyTheme(saved === 'dark');
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    applyTheme(true);
-  }
+  const saved = savedTheme();
+  applyTheme(saved ? saved === 'dark' : !!(darkMQ && darkMQ.matches));
 })();
+
+// Follow the OS theme live until the user picks one explicitly
+if (darkMQ) {
+  const onOSChange = e => { if (!savedTheme()) applyTheme(e.matches); };
+  if (darkMQ.addEventListener) darkMQ.addEventListener('change', onOSChange);
+  else if (darkMQ.addListener) darkMQ.addListener(onOSChange);
+}
+
+// Keep other open tabs (and the embedded side menu) in sync
+window.addEventListener('storage', e => {
+  if (e.key === DARK_KEY) applyTheme(e.newValue ? e.newValue === 'dark' : !!(darkMQ && darkMQ.matches));
+});
 
 // Sync the toggle icon once the DOM exists (theme may already be set by an inline head script)
 document.addEventListener('DOMContentLoaded', () => {

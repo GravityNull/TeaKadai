@@ -32,6 +32,12 @@
   --color-purple:    #AB47BC;
   --color-purple-d:  #E040FB;
   --color-nav-bg:    #ff3a3a;
+  --border-strong:   #cfd5df;
+  --header-shadow:   0 2px 12px rgba(140,20,20,.3);
+  --bar-shadow:      0 -4px 18px rgba(16,24,40,.06);
+  --ribbon-grad:     linear-gradient(120deg, #7b1fa2, #c026d3);
+  --progress-grad:   linear-gradient(90deg, #ffe259, #ffa751);
+  --overlay:         rgba(8,12,20,.45);
 
   /* Legacy aliases (used by older pages) */
   --color-bg:   var(--surface);
@@ -56,22 +62,43 @@
   --transition: .2s var(--ease);
 }
 
+/* Dark theme: layered surfaces (lighter = higher), softened brand colours
+   that keep white text readable, and a faint top highlight in place of
+   shadows (which barely show on dark backgrounds). */
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg:        #0d0f13;
-  --surface:   #161a20;
-  --surface-2: #1f242c;
-  --border:    #2a3039;
-  --text:      #e8eaed;
-  --muted:     #9aa3b2;
-  --url:       #6dd58c;
-  --color-primary:   #5bc8f5;
-  --color-primary-d: #7b8ef0;
-  --brand-grad:      linear-gradient(120deg, #17324d 0%, #1b2466 100%);
-  --header-grad:     linear-gradient(120deg, #b71c1c 0%, #7f0000 100%);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.5);
-  --shadow-md: 0 6px 20px rgba(0,0,0,.55);
-  --shadow-lg: 0 16px 40px rgba(0,0,0,.6);
+  --bg:        #0b0d12;
+  --surface:   #151920;
+  --surface-2: #1d232c;
+  --border:    #29303a;
+  --border-strong: #3a4350;
+  --text:      #e6e9ef;
+  --muted:     #a3acbb;
+  --url:       #7ad99a;
+
+  --color-primary:   #63c6f2;
+  --color-primary-d: #8f9dff;
+  --brand-grad:      linear-gradient(120deg, #1d6fae 0%, #3442b8 100%);
+  --header-grad:     linear-gradient(120deg, #8f1d1d 0%, #5c0f12 100%);
+  --header-shadow:   0 1px 0 rgba(255,255,255,.05), 0 4px 18px rgba(0,0,0,.55);
+  --bar-shadow:      0 -1px 0 rgba(255,255,255,.03), 0 -6px 22px rgba(0,0,0,.45);
+  --ribbon-grad:     linear-gradient(120deg, #4b1766 0%, #751c86 100%);
+  --progress-grad:   linear-gradient(90deg, #e6c84a, #e8913c);
+  --overlay:         rgba(0,0,0,.6);
+
+  --color-accent:    #1db46a;
+  --color-danger:    #d9443a;
+  --color-danger-d:  #a8231d;
+  --color-success:   #1e9488;
+  --color-success-d: #0f6f66;
+  --color-warning:   #e5b72a;
+  --color-warning-d: #c99500;
+  --color-purple:    #9147b0;
+  --color-purple-d:  #a93ac9;
+
+  --shadow-sm: inset 0 1px 0 rgba(255,255,255,.035), 0 1px 2px rgba(0,0,0,.5);
+  --shadow-md: inset 0 1px 0 rgba(255,255,255,.045), 0 6px 20px rgba(0,0,0,.55);
+  --shadow-lg: inset 0 1px 0 rgba(255,255,255,.05), 0 16px 40px rgba(0,0,0,.65);
 }
 
 /* ---------- Reset & base ---------- */
@@ -173,7 +200,7 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: .2px;
   background: var(--header-grad);
   color: #fff;
-  box-shadow: 0 2px 12px rgba(140,20,20,.3);
+  box-shadow: var(--header-shadow);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -231,7 +258,7 @@ button { font-family: inherit; cursor: pointer; }
   height: 3px;
   width: 0%;
   z-index: 1001;
-  background: linear-gradient(90deg, #ffe259, #ffa751);
+  background: var(--progress-grad);
   border-radius: 0 3px 3px 0;
   transition: width .1s linear;
   pointer-events: none;
@@ -248,7 +275,7 @@ button { font-family: inherit; cursor: pointer; }
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   backdrop-filter: saturate(180%) blur(14px);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 18px rgba(16,24,40,.06);
+  box-shadow: var(--bar-shadow);
 }
 .header::after { content: ""; display: block; clear: both; }
 
@@ -362,7 +389,7 @@ body.nav-open::before {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(8,12,20,.45);
+  background: var(--overlay);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   animation: fadeIn .25s ease;
@@ -404,7 +431,7 @@ body.nav-open::before {
   transform: translateX(-50%);
   width: min(300px, calc(100vw - 32px));
   margin: 0;
-  background: linear-gradient(120deg, #7b1fa2, #c026d3);
+  background: var(--ribbon-grad);
   color: #fff;
   text-align: center;
   font-size: 12px;
@@ -671,7 +698,7 @@ pwa-install { display: block; text-align: center; font-size: 12px; color: var(--
 .container { position: relative; font-family: var(--font-primary); font-size: 11px; }
 
 .notification {
-  background: #ffee00;
+  background: var(--color-warning);
   color: #111;
   padding: 2px 15px;
   display: inline-block;
@@ -679,7 +706,7 @@ pwa-install { display: block; text-align: center; font-size: 12px; color: var(--
   position: relative;
   font-family: var(--font-primary);
 }
-.notification:hover { background: gold; }
+.notification:hover { background: var(--color-warning-d); }
 .notification .badge {
   position: absolute;
   top: -10px; right: -10px;
@@ -1152,3 +1179,80 @@ html, body { overflow-x: clip; }
 .content, .gsc-control-cse, .gsc-results-wrapper-visible { max-width: 100%; min-width: 0; }
 .gsc-control-cse table.gsc-table-result { table-layout: fixed; width: 100%; }
 .gsc-control-cse table.gsc-search-box td.gsc-search-button { width: 1%; }
+
+/* ==================================================================
+   Theme polish (light + dark)
+   ================================================================== */
+
+::selection { background: color-mix(in srgb, var(--color-primary) 32%, transparent); }
+html { accent-color: var(--color-primary-d); scrollbar-color: var(--border-strong) transparent; }
+
+/* Theme toggle: icon spins in on every switch */
+#ptBtn .material-icons { transition: transform .45s var(--ease); }
+#ptBtn.tk-spin .material-icons { animation: tkIconSwap .45s var(--ease); }
+@keyframes tkIconSwap {
+  from { transform: rotate(-120deg) scale(.4); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* Fallback switch animation (no View Transitions): ease colours for a moment */
+.tk-theme-anim, .tk-theme-anim *, .tk-theme-anim *::before, .tk-theme-anim *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, box-shadow .35s ease !important;
+}
+
+/* View Transitions: circular reveal from the toggle button (set up in script.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- Dark-only refinements ---------- */
+[data-theme="dark"] body { background: radial-gradient(1200px 600px at 50% -200px, #141a24 0%, var(--bg) 60%) fixed, var(--bg); }
+
+/* Calmer chips: less glare from saturated gradients on a dark page */
+[data-theme="dark"] .blue, [data-theme="dark"] .red, [data-theme="dark"] .green,
+[data-theme="dark"] .yellow, [data-theme="dark"] .purple { filter: saturate(.9); }
+[data-theme="dark"] .blue:hover, [data-theme="dark"] .red:hover, [data-theme="dark"] .green:hover,
+[data-theme="dark"] .yellow:hover, [data-theme="dark"] .purple:hover { filter: saturate(1) brightness(1.08); }
+
+/* Glass bars need a touch more opacity on dark so text behind doesn't bleed through */
+[data-theme="dark"] .header { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+[data-theme="dark"] .power  { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+
+/* Active tab pill: lift the tab colour so it stays readable on dark */
+[data-theme="dark"] .tablink.active { color: color-mix(in srgb, var(--tab-color) 55%, #fff); }
+[data-theme="dark"] .tablink.active .material-icons {
+  background: color-mix(in srgb, var(--tab-color) 26%, transparent);
+  color: color-mix(in srgb, var(--tab-color) 55%, #fff);
+}
+
+/* Images: dim slightly so photos don't glare; full brightness on hover */
+[data-theme="dark"] .gsc-control-cse img.gs-image,
+[data-theme="dark"] .gsc-control-cse img.gs-promotion-image,
+[data-theme="dark"] .panel img { filter: brightness(.88) contrast(1.05); transition: filter var(--transition); }
+[data-theme="dark"] .gsc-webResult:hover img.gs-image,
+[data-theme="dark"] .panel img:hover { filter: none; }
+#myBtnn img { filter: none !important; }
+
+/* Cards: brighter edge on hover instead of a shadow you can't see */
+[data-theme="dark"] .gsc-control-cse .gsc-webResult.gsc-result:hover {
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-2)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--border-strong)) !important;
+}
+[data-theme="dark"] .gsc-control-cse a.gs-title:visited,
+[data-theme="dark"] .gsc-control-cse a.gs-title:visited * { color: #b9b2d6 !important; }
+
+/* Google CSE leaves white backgrounds on inner search-box tables */
+.gsc-control-cse table.gsc-input,
+.gsc-control-cse .gsib_a, .gsc-control-cse .gsib_b,
+.gsc-control-cse .gsc-input-box table, .gsc-control-cse .gsc-input-box td,
+.gsc-control-cse .gsc-above-wrapper-area-container,
+.gsc-control-cse .gsc-resultsbox-visible, .gsc-control-cse .gsc-results-wrapper-visible { background-color: transparent !important; }
+.gssb_a, .gssb_a td, .gsq_a, .gsc-completion-container td { color: var(--text) !important; background-color: transparent; }
+.gsc-control-cse .gs-spelling, .gsc-control-cse .gs-spelling a { color: var(--text) !important; }
+.gsc-control-cse .gs-spelling a { color: var(--color-primary-d) !important; }
+[data-theme="dark"] .gsc-control-cse .gcsc-branding-img-noclear,
+[data-theme="dark"] .gsc-control-cse .gcsc-branding img { filter: invert(1) hue-rotate(180deg); opacity: .8; }
+
+/* Misc legacy bits */
+[data-theme="dark"] .whatsapp { background: #1fa855; }
+[data-theme="dark"] .belbtn1  { background: #1d7fd0; }
+[data-theme="dark"] .ribbon   { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), var(--shadow-md); }
+[data-theme="dark"] .a2a_floating_style { border: 1px solid var(--border) !important; }

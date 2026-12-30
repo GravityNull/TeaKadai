@@ -2,7 +2,7 @@
    TeaKadai – offline.js  |  Service Worker
    ================================================================ */
 
-const CACHE_NAME = 'teakadai-v1';
+const CACHE_NAME = 'teakadai-v2';
 const OFFLINE_URL = '/lite.html';
 
 const PRECACHE_ASSETS = [

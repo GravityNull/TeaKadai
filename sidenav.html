@@ -1,3 +1,40 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Side menu is loaded via <embed>, so it follows the site theme on its own */
+(function () {
+  var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    var t = null;
+    try { t = localStorage.getItem("tk-theme"); } catch (_) {}
+    var dark = t ? t === "dark" : !!(mq && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  }
+  apply();
+  window.addEventListener("storage", function (e) { if (e.key === "tk-theme") apply(); });
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+})();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --sn-bg: #ffffff; --sn-text: #121826; --sn-muted: #5a6375;
+  --sn-border: #e2e6ee; --sn-link: #354be8;
+  --sn-shadow: 0 -4px 14px rgba(16,24,40,.08);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sn-bg: #151920; --sn-text: #e6e9ef; --sn-muted: #a3acbb;
+  --sn-border: #29303a; --sn-link: #8f9dff;
+  --sn-shadow: 0 -1px 0 rgba(255,255,255,.04), 0 -6px 18px rgba(0,0,0,.5);
+}
+html, body { margin: 0; background: var(--sn-bg); color: var(--sn-text); transition: background-color .3s ease, color .3s ease; }
+a { color: var(--sn-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid var(--sn-border); margin: 14px 0; }
+h2 { font-family: "hind", sans-serif; font-size: 15px; line-height: 1.35; margin: 6px 0 8px; }
+iframe { border-radius: 10px; }
+</style>
 <style> 
    
 .fnt {
@@ -10,7 +47,7 @@
   position: absolute;
   bottom: -20%;
   left: 100px;
-  color: black;
+  color: var(--sn-text);
   padding-left: 10px;
   width: 150px;
   font-size: 10px;
@@ -85,14 +122,15 @@ font-size: 14px;
 border-radius: 0%;
 border: 0;
 outline: 0;
-background-color: white;
-color: black;
+background-color: var(--sn-bg);
+color: var(--sn-text);
+border-top: 1px solid var(--sn-border);
 
 width: 99%;
 height: 99px;  
 opacity: 1;
 filter: alpha(opacity=90);
-box-shadow: 0 5px 5px rgba(0,0,0,0.10), 0 5px 5px rgba(0,0,0,0.10);
+box-shadow: var(--sn-shadow);
 }
 
 </style>
@@ -114,7 +152,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 .no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
 
 </style>
-</style>
 
 
 
@@ -132,8 +169,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   font-family: 'acme', sans-serif;
   padding: 20px;
   line-height: 20pt;
-  background-color: white;
-  color: black;
+  background-color: var(--sn-bg);
+  color: var(--sn-text);
   overflow: auto;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
