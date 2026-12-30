@@ -370,6 +370,30 @@ button { font-family: inherit; cursor: pointer; }
   margin: 0 0 14px;
 }
 
+/* One sideways-scrolling line of chips, with faded edges as a scroll hint */
+.chip-row--scroll {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  padding: 4px 16px 8px;              /* room for chip shadow / hover lift */
+  margin: -4px -12px 6px;             /* bleed to the screen edge */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+.chip-row--scroll::-webkit-scrollbar { display: none; }
+.chip-row--scroll > a { flex: 0 0 auto; scroll-snap-align: start; scroll-margin-left: 16px; }
+/* Centre when everything fits; still scrolls to the first chip when it overflows */
+.chip-row--scroll > a:first-child { margin-left: auto; }
+.chip-row--scroll > a:last-child  { margin-right: auto; }
+
+/* Chip for the topic currently shown */
+.chip-row a[aria-current] > span,
+.power a[aria-current] > span {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
 /* ---------- Side navigation ---------- */
 .sidenav {
   height: 100%;

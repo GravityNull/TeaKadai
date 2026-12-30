@@ -213,6 +213,29 @@ function syncTabsToQuery() {
 }
 window.addEventListener('hashchange', syncTabsToQuery);
 
+// Mark the topic chip for the current query and scroll it into view
+function syncChipsToQuery() {
+  const q = currentQuery();
+  document.querySelectorAll('.chip-row a, .power a').forEach(a => {
+    const m = /[#&]gsc\.q=([^&]*)/.exec(a.getAttribute('href') || '');
+    let cq = m ? m[1] : null;
+    if (cq) { try { cq = decodeURIComponent(cq.replace(/\+/g, ' ')); } catch (_) {} cq = cq.trim().toLowerCase(); }
+    const on = !!q && cq === q;
+    if (on) {
+      a.setAttribute('aria-current', 'true');
+      const row = a.parentElement;
+      if (row && row.scrollWidth > row.clientWidth) {
+        const ar = a.getBoundingClientRect(), rr = row.getBoundingClientRect();
+        row.scrollTo({ left: row.scrollLeft + (ar.left - rr.left) - (row.clientWidth - ar.width) / 2, behavior: 'smooth' });
+      }
+    } else {
+      a.removeAttribute('aria-current');
+    }
+  });
+}
+window.addEventListener('hashchange', syncChipsToQuery);
+document.addEventListener('DOMContentLoaded', syncChipsToQuery);
+
 document.addEventListener('DOMContentLoaded', () => {
   if (syncTabsToQuery()) return;
   const def = document.getElementById('defaultOpen');
