@@ -48,6 +48,7 @@
   --tabbar-h:  58px;
   --tags-h:    42px;
   --tags-gap:  8px;
+  --tags-w:    min(var(--content-max), calc(100% - 16px)); /* bar + arrow together */
   --safe-b:    env(safe-area-inset-bottom, 0px);
   --bottom-bar-h: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 24px);
   --content-max: 720px;
@@ -476,9 +477,8 @@ body.nav-open::before {
 .power {
   position: fixed;
   bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--tags-gap));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(var(--content-max), calc(100% - 16px));
+  left: calc(50% - var(--tags-w) / 2);
+  width: var(--tags-w);
   height: var(--tags-h);
   margin: 0;
   padding: 0 8px;
@@ -510,33 +510,44 @@ body.nav-open::before {
 .power > a:last-of-type  { margin-right: auto; }
 .power .white, .power .blue, .power .red, .power .green, .power .yellow, .power .purple { box-shadow: none; }
 
-/* ---------- Topic bar: expand arrow + "all topics" panel ---------- */
+/* ---------- Topic bar: separate expand arrow + "all topics" panel ---------- */
+/* [ pills .......... ] ( ^ )  - bar shrinks to leave room for the arrow beside it */
+.power.has-overflow,
+.power.is-open { width: calc(var(--tags-w) - var(--tags-h) - 8px); }
+
 .tk-tags-toggle {
   display: none;
-  position: sticky;               /* stays pinned at the bar's right end while pills scroll */
-  right: 0;
-  flex: 0 0 auto;
+  position: fixed;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--tags-gap));
+  left: calc(50% + var(--tags-w) / 2 - var(--tags-h));
+  z-index: 11;
+  width: var(--tags-h);
+  height: var(--tags-h);
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-left: 2px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
   color: var(--text);
-  z-index: 1;
-  /* soft fade over pills sliding underneath, and a solid strip covering the bar padding to its right */
-  box-shadow: -14px 0 12px -2px color-mix(in srgb, var(--surface) 92%, transparent),
-              10px 0 0 1px var(--surface);
-  transition: background-color var(--transition), transform var(--transition);
+  box-shadow: var(--shadow-md);
+  transition: background-color var(--transition), color var(--transition), transform var(--transition);
 }
+.power.has-overflow + .tk-tags-toggle { display: inline-flex; }
 .tk-tags-toggle:hover  { background: var(--surface-2); }
 .tk-tags-toggle:active { transform: scale(.92); }
-.tk-tags-toggle .material-icons { font-size: 20px; transition: transform .25s var(--ease); }
-.power.has-overflow .tk-tags-toggle,
-.power.is-open .tk-tags-toggle { display: inline-flex; }
+.tk-tags-toggle .material-icons { font-size: 22px; transition: transform .25s var(--ease); }
+.tk-tags-toggle[aria-expanded="true"] {
+  background: var(--brand-grad);
+  border-color: transparent;
+  color: #fff;
+  z-index: 61;
+}
+.tk-tags-toggle[aria-expanded="true"] .material-icons { transform: rotate(180deg); }
+[data-theme="dark"] .tk-tags-toggle { background: color-mix(in srgb, var(--surface) 90%, transparent); border-color: var(--border-strong); }
+[data-theme="dark"] .tk-tags-toggle[aria-expanded="true"] { background: var(--brand-grad); border-color: transparent; }
 
 /* Expanded: the bar grows upward into a panel with every pill */
 .power.is-open {
@@ -547,7 +558,7 @@ body.nav-open::before {
   align-content: flex-start;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 14px 48px 14px 14px;
+  padding: 14px;
   border-radius: var(--radius-md);
   scroll-snap-type: none;
   box-shadow: var(--shadow-lg);
@@ -556,16 +567,9 @@ body.nav-open::before {
 }
 .power.is-open > a:first-of-type,
 .power.is-open > a:last-of-type { margin: 0; }
-.power.is-open .tk-tags-toggle {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  box-shadow: none;
-}
-.power.is-open .tk-tags-toggle .material-icons { transform: rotate(180deg); }
 @keyframes tkTagsOpen {
-  from { opacity: .4; transform: translateX(-50%) translateY(10px); }
-  to   { opacity: 1;  transform: translateX(-50%); }
+  from { opacity: .4; transform: translateY(10px); }
+  to   { opacity: 1;  transform: none; }
 }
 [data-theme="dark"] .power.is-open { background: color-mix(in srgb, var(--surface) 96%, transparent); }
 /* Keep the floating share button out of the way while the panel is open */
@@ -1211,21 +1215,21 @@ table.gssb_c, .gssb_c table, .gssb_m {
 /* Dim old results while a new query loads */
 .tk-loading .gsc-control-cse .gsc-results { opacity: .45; transition: opacity .2s ease; pointer-events: none; }
 
-/* Source refinement tabs (Federal, Vikatan, …) as one scrollable chip row */
+/* Source refinement tabs (Federal, Vikatan, …) wrap onto rows: every source visible, no sideways scrolling */
 .gsc-control-cse .gsc-refinementsArea {
   display: flex !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
   background: transparent !important;
   border: none !important;
-  padding: 4px 0 8px !important;
+  padding: 4px 0 10px !important;
   margin: 4px 0 0 !important;
 }
-.gsc-control-cse .gsc-refinementsArea::-webkit-scrollbar { display: none; }
 .gsc-control-cse .gsc-refinementHeader {
   flex: 0 0 auto;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
   display: inline-flex !important;
   align-items: center;
   margin: 0 !important;
@@ -1238,6 +1242,10 @@ table.gssb_c, .gssb_c table, .gssb_m {
   font-size: 12px !important;
   font-weight: 600 !important;
   white-space: nowrap;
+}
+.gsc-control-cse .gsc-refinementHeader:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--border)) !important;
+  color: var(--text) !important;
 }
 .gsc-control-cse .gsc-refinementHeader.gsc-refinementhActive {
   background: var(--brand-grad) !important;

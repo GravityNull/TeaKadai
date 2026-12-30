@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.className = 'tk-tags-toggle';
     btn.setAttribute('aria-controls', bar.id);
     btn.innerHTML = '<i class="material-icons" aria-hidden="true">expand_less</i>';
-    bar.appendChild(btn);
+    bar.after(btn); // sits beside the bar as its own floating button
 
     // Only offer the arrow when the pills don't all fit on one line
     const updateOverflow = () => {
