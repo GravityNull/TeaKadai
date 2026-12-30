@@ -33,8 +33,8 @@
   --color-purple-d:  #E040FB;
   --color-nav-bg:    #ff3a3a;
   --border-strong:   #cfd5df;
-  --header-shadow:   0 2px 12px rgba(140,20,20,.3);
-  --bar-shadow:      0 -4px 18px rgba(16,24,40,.06);
+  --header-shadow:   inset 0 -1px 0 rgba(0,0,0,.06), 0 1px 2px rgba(120,16,16,.18), 0 6px 18px -4px rgba(140,20,20,.38);
+  --bar-shadow:      0 -1px 2px rgba(16,24,40,.04), 0 -8px 24px -6px rgba(16,24,40,.10);
   --ribbon-grad:     linear-gradient(120deg, #7b1fa2, #c026d3);
   --progress-grad:   linear-gradient(90deg, #ffe259, #ffa751);
   --overlay:         rgba(8,12,20,.45);
@@ -57,10 +57,18 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
-  --shadow-md: 0 6px 20px rgba(16,24,40,.12);
-  --shadow-lg: 0 16px 40px rgba(16,24,40,.18);
+  /* Elevation: each level = a tight "contact" shadow + a soft ambient one,
+     tinted cool navy instead of pure black so it reads as light, not dirt. */
+  --shadow-xs: 0 1px 2px rgba(16,24,40,.06);
+  --shadow-sm: 0 1px 2px rgba(16,24,40,.06), 0 2px 6px -1px rgba(16,24,40,.08);
+  --shadow-md: 0 2px 4px -1px rgba(16,24,40,.06), 0 8px 20px -4px rgba(16,24,40,.14);
+  --shadow-lg: 0 4px 8px -2px rgba(16,24,40,.08), 0 18px 40px -8px rgba(16,24,40,.22);
+  --shadow-xl: 0 8px 16px -4px rgba(16,24,40,.10), 0 32px 64px -12px rgba(16,24,40,.30);
+  /* Coloured glow under gradient buttons (brand blue) */
+  --shadow-brand: 0 2px 4px -1px rgba(53,75,232,.25), 0 8px 20px -6px rgba(53,75,232,.50);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
   --ease: cubic-bezier(.2,.7,.2,1);
+  --ease-spring: cubic-bezier(.34,1.4,.64,1);
   --transition: .2s var(--ease);
 }
 
@@ -98,9 +106,14 @@
   --color-purple:    #9147b0;
   --color-purple-d:  #a93ac9;
 
-  --shadow-sm: inset 0 1px 0 rgba(255,255,255,.035), 0 1px 2px rgba(0,0,0,.5);
-  --shadow-md: inset 0 1px 0 rgba(255,255,255,.045), 0 6px 20px rgba(0,0,0,.55);
-  --shadow-lg: inset 0 1px 0 rgba(255,255,255,.05), 0 16px 40px rgba(0,0,0,.65);
+  /* On dark, depth comes mostly from a 1px top highlight (light catching
+     the edge) plus deeper, blacker shadows. */
+  --shadow-xs: inset 0 1px 0 rgba(255,255,255,.03), 0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.45), 0 2px 8px -2px rgba(0,0,0,.4);
+  --shadow-md: inset 0 1px 0 rgba(255,255,255,.05), 0 2px 4px -1px rgba(0,0,0,.5), 0 10px 24px -6px rgba(0,0,0,.6);
+  --shadow-lg: inset 0 1px 0 rgba(255,255,255,.06), 0 4px 10px -2px rgba(0,0,0,.5), 0 22px 44px -10px rgba(0,0,0,.7);
+  --shadow-xl: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 16px -4px rgba(0,0,0,.55), 0 36px 72px -12px rgba(0,0,0,.8);
+  --shadow-brand: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 4px -1px rgba(0,0,0,.4), 0 8px 22px -6px rgba(52,66,184,.6);
 }
 
 /* ---------- Reset & base ---------- */
@@ -151,23 +164,31 @@ button { font-family: inherit; cursor: pointer; }
   line-height: 1.3;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: var(--shadow-sm);
+  /* Coloured glow: each chip casts a shadow in its own hue (--chip-c) */
+  --chip-c: rgb(16,24,40);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 1px 2px color-mix(in srgb, var(--chip-c) 22%, transparent),
+    0 3px 8px -3px color-mix(in srgb, var(--chip-c) 55%, transparent);
   transition: transform var(--transition), filter var(--transition), box-shadow var(--transition);
   cursor: pointer;
 }
 .white:hover, .blue:hover, .red:hover, .green:hover, .yellow:hover, .purple:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 2px 4px color-mix(in srgb, var(--chip-c) 25%, transparent),
+    0 8px 18px -6px color-mix(in srgb, var(--chip-c) 65%, transparent);
 }
-.white:active, .blue:active, .red:active, .green:active, .yellow:active, .purple:active { transform: scale(.97); }
+.white:active, .blue:active, .red:active, .green:active, .yellow:active, .purple:active { transform: scale(.97); filter: brightness(.97); }
 
-.white  { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.blue   { background: linear-gradient(120deg, var(--color-primary), var(--color-primary-d)); color: #fff; }
-.red    { background: linear-gradient(120deg, var(--color-danger),  var(--color-danger-d));  color: #fff; }
-.green  { background: linear-gradient(120deg, var(--color-success), var(--color-success-d)); color: #fff; }
-.yellow { background: linear-gradient(120deg, var(--color-warning), var(--color-warning-d)); color: #1a1a1a; }
-.purple { background: linear-gradient(120deg, var(--color-purple),  var(--color-purple-d));  color: #fff; }
+.white  { background: var(--surface); color: var(--text); border: 1px solid var(--border); --chip-c: rgba(16,24,40,.5); }
+.blue   { background: linear-gradient(120deg, var(--color-primary), var(--color-primary-d)); color: #fff; --chip-c: var(--color-primary-d); }
+.red    { background: linear-gradient(120deg, var(--color-danger),  var(--color-danger-d));  color: #fff; --chip-c: var(--color-danger-d); }
+.green  { background: linear-gradient(120deg, var(--color-success), var(--color-success-d)); color: #fff; --chip-c: var(--color-success-d); }
+.yellow { background: linear-gradient(120deg, var(--color-warning), var(--color-warning-d)); color: #1a1a1a; --chip-c: var(--color-warning-d); }
+.purple { background: linear-gradient(120deg, var(--color-purple),  var(--color-purple-d));  color: #fff; --chip-c: var(--color-purple); }
 
 .notice {
   background: var(--surface);
@@ -228,14 +249,17 @@ button { font-family: inherit; cursor: pointer; }
   background: transparent;
   color: #fff;
   box-shadow: none;
-  padding: 0;
+  /* Hover state is a soft round "touch" shape, not a full-height block */
+  padding: 6px;
+  background-clip: content-box;
+  border-radius: var(--radius-pill);
   transition: background-color var(--transition), transform var(--transition);
 }
-#myBtnn:hover, #myBtn:hover, #ptBtn:hover { background: rgba(255,255,255,.14); }
-#myBtnn:active, #myBtn:active, #ptBtn:active { background: rgba(255,255,255,.24); }
-#myBtnn:focus-visible, #myBtn:focus-visible, #ptBtn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+#myBtnn:hover, #myBtn:hover, #ptBtn:hover { background-color: rgba(255,255,255,.16); }
+#myBtnn:active, #myBtn:active, #ptBtn:active { background-color: rgba(255,255,255,.26); transform: scale(.94); }
+#myBtnn:focus-visible, #myBtn:focus-visible, #ptBtn:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
 
-#myBtnn { left: 0; width: 84px; padding-left: 4px; }
+#myBtnn { left: 0; width: 84px; }
 #myBtnn img {
   width: 26px; height: 26px;
   border-radius: 50%;
@@ -390,7 +414,7 @@ button { font-family: inherit; cursor: pointer; }
   overflow-y: auto;
   transition: width .35s var(--ease);
   z-index: 10000;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
 }
 body.nav-open::before {
   content: "";
@@ -445,7 +469,7 @@ body.nav-open::before {
   font-size: 12px;
   font-family: var(--font-primary);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 2px 4px -1px rgba(90,20,120,.25), 0 8px 20px -6px rgba(123,31,162,.5);
   z-index: 50;
   cursor: pointer;
   user-select: none;
@@ -487,7 +511,7 @@ body.nav-open::before {
   backdrop-filter: saturate(180%) blur(16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   outline: none;
   font-family: var(--font-primary);
   font-size: 11px;
@@ -508,7 +532,12 @@ body.nav-open::before {
    still let the row scroll to its first chip when it overflows */
 .power > a:first-of-type { margin-left: auto; }
 .power > a:last-of-type  { margin-right: auto; }
-.power .white, .power .blue, .power .red, .power .green, .power .yellow, .power .purple { box-shadow: none; }
+/* Inside the bar the glow is kept tight so the scroll area doesn't clip it */
+.power .white, .power .blue, .power .red, .power .green, .power .yellow, .power .purple {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 5px -2px color-mix(in srgb, var(--chip-c) 60%, transparent);
+}
+.power > a { border-radius: var(--radius-pill); }
+.power > a:hover > span { transform: none; filter: brightness(1.08); }
 
 /* ---------- Topic bar: separate expand arrow + "all topics" panel ---------- */
 /* [ pills .......... ] ( ^ )  - bar shrinks to leave room for the arrow beside it */
@@ -532,7 +561,7 @@ body.nav-open::before {
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
   color: var(--text);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   transition: background-color var(--transition), color var(--transition), transform var(--transition);
 }
 .power.has-overflow + .tk-tags-toggle { display: inline-flex; }
@@ -647,7 +676,7 @@ body:has(.power.is-open) .a2a_floating_style { opacity: 0; pointer-events: none;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   z-index: 99999;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
   font-size: 13px;
   line-height: 1.6;
   animation: fadeIn .2s var(--ease);
@@ -667,7 +696,7 @@ body:has(.power.is-open) .a2a_floating_style { opacity: 0; pointer-events: none;
   border-radius: var(--radius-pill);
   font-size: 12px;
   z-index: 99999;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   white-space: nowrap;
 }
 
@@ -686,7 +715,7 @@ pwa-install { display: block; text-align: center; font-size: 12px; color: var(--
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-brand);
   transition: transform var(--transition), box-shadow var(--transition);
 }
 .tk-install:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
@@ -1009,7 +1038,7 @@ table.gssb_c, .gssb_c table, .gssb_m {
   margin: 0 0 12px !important;
   box-shadow: var(--shadow-sm) !important;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-  animation: tkCardIn .4s var(--ease) both;
+  animation: tkCardIn .4s var(--ease) backwards; /* not "both": a held transform would cancel the hover lift */
 }
 .gsc-control-cse .gsc-webResult.gsc-result:hover {
   transform: translateY(-2px);
@@ -1337,3 +1366,91 @@ html { accent-color: var(--color-primary-d); scrollbar-color: var(--border-stron
 [data-theme="dark"] .belbtn1  { background: #1d7fd0; }
 [data-theme="dark"] .ribbon   { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), var(--shadow-md); }
 [data-theme="dark"] .a2a_floating_style { border: 1px solid var(--border) !important; }
+
+/* ==================================================================
+   Elevation & interaction polish
+   One shadow scale (--shadow-xs … --shadow-xl), coloured glows under
+   gradient buttons, matching focus rings and press feedback everywhere.
+   ================================================================== */
+
+/* Typography: balanced headlines, no one-word last lines in snippets */
+.gsc-control-cse .gs-title { text-wrap: balance; }
+.gsc-control-cse .gs-snippet { text-wrap: pretty; }
+
+/* Brand (gradient) buttons glow in their own blue */
+.tk-install:hover {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 8px -2px rgba(53,75,232,.3), 0 14px 28px -8px rgba(53,75,232,.55);
+}
+.tk-install:active { transform: scale(.97); box-shadow: var(--shadow-brand); }
+.tk-tags-toggle:hover { box-shadow: var(--shadow-xl); }
+.tk-tags-toggle[aria-expanded="true"] { box-shadow: var(--shadow-brand); }
+.power.is-open { box-shadow: var(--shadow-xl); }
+.gsc-control-cse .gsc-search-button-v2,
+.gsc-control-cse .gsc-search-button-v2:focus { box-shadow: var(--shadow-brand) !important; }
+.gsc-control-cse .gsc-cursor-box .gsc-cursor-current-page { box-shadow: var(--shadow-brand); }
+
+/* Search box: floats a level above the page, lifts on hover, ring on focus */
+.gsc-control-cse .gsc-input-box { box-shadow: var(--shadow-md) !important; }
+.gsc-control-cse .gsc-input-box:hover { box-shadow: var(--shadow-lg) !important; }
+.gsc-control-cse .gsc-input-box:focus-within,
+.gsc-control-cse .gsc-input-box-focus { box-shadow: var(--ring), var(--shadow-md) !important; }
+
+/* Source filters: slightly larger touch target, lift on hover, press on tap */
+.gsc-control-cse .gsc-refinementHeader {
+  padding: 6px 14px !important;
+  box-shadow: var(--shadow-xs);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition),
+              box-shadow var(--transition), transform var(--transition);
+}
+.gsc-control-cse .gsc-refinementHeader:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.gsc-control-cse .gsc-refinementHeader:active { transform: scale(.96); }
+.gsc-control-cse .gsc-refinementHeader.gsc-refinementhActive { box-shadow: var(--shadow-brand); }
+.gsc-control-cse .gsc-refinementHeader:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Result cards: softer hairline border, real lift on hover, press on tap,
+   and a visible ring when the card's link has keyboard focus */
+.gsc-control-cse .gsc-webResult.gsc-result {
+  border-color: color-mix(in srgb, var(--border) 80%, transparent) !important;
+}
+.gsc-control-cse .gsc-webResult.gsc-result:hover { box-shadow: var(--shadow-lg) !important; }
+.gsc-control-cse .gsc-webResult.gsc-result:active {
+  transform: scale(.995);
+  box-shadow: var(--shadow-sm) !important;
+  transition-duration: .08s;
+}
+.gsc-control-cse .gsc-webResult.gsc-result:has(a.gs-title:focus-visible) {
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--ring), var(--shadow-md) !important;
+}
+.gsc-control-cse a.gs-title:focus-visible { outline: none; }
+
+/* Thumbnails: drop Google's grey 104px tile behind the image */
+.gsc-control-cse .gs-image-box,
+.gsc-control-cse .gs-web-image-box,
+.gsc-control-cse .gs-promotion-image-box { height: auto !important; }
+.gsc-control-cse .gs-image-box a.gs-image {
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: 0 !important;
+}
+.gsc-control-cse .gs-web-image-box img.gs-image,
+.gsc-control-cse .gs-promotion-image-box img.gs-promotion-image {
+  border-color: color-mix(in srgb, var(--border) 70%, transparent) !important;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Loading skeleton matches the cards it stands in for */
+.tk-skel-card { box-shadow: var(--shadow-sm); border-color: color-mix(in srgb, var(--border) 80%, transparent); }
+
+/* Bottom tabs: hairline ring around the active pill, ring on keyboard focus */
+.tablink.active .material-icons { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-color) 20%, transparent); }
+.tablink:focus-visible { outline-offset: -4px; border-radius: var(--radius-md); }
+
+/* Small floating controls */
+.a2a_floating_style { box-shadow: var(--shadow-lg) !important; }
+.sidenav .closebtn1 { box-shadow: var(--shadow-xs); }
+.chat { box-shadow: var(--shadow-lg); }
+.chat:active { transform: scale(.96); }
+/* Floating share button stays out of the way while the side menu is open */
+body.nav-open .a2a_floating_style { opacity: 0; pointer-events: none; }
