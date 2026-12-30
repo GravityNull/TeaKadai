@@ -47,8 +47,9 @@
   --header-h:  52px;
   --tabbar-h:  58px;
   --tags-h:    42px;
+  --tags-gap:  8px;
   --safe-b:    env(safe-area-inset-bottom, 0px);
-  --bottom-bar-h: calc(var(--tabbar-h) + var(--tags-h) + var(--safe-b) + 24px);
+  --bottom-bar-h: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 24px);
   --content-max: 720px;
 
   /* Shape & depth */
@@ -370,24 +371,6 @@ button { font-family: inherit; cursor: pointer; }
   margin: 0 0 14px;
 }
 
-/* One sideways-scrolling line of chips, with faded edges as a scroll hint */
-.chip-row--scroll {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  padding: 4px 16px 8px;              /* room for chip shadow / hover lift */
-  margin: -4px -12px 6px;             /* bleed to the screen edge */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-}
-.chip-row--scroll::-webkit-scrollbar { display: none; }
-.chip-row--scroll > a { flex: 0 0 auto; scroll-snap-align: start; scroll-margin-left: 16px; }
-/* Centre when everything fits; still scrolls to the first chip when it overflows */
-.chip-row--scroll > a:first-child { margin-left: auto; }
-.chip-row--scroll > a:last-child  { margin-right: auto; }
-
 /* Chip for the topic currently shown */
 .chip-row a[aria-current] > span,
 .power a[aria-current] > span {
@@ -489,20 +472,22 @@ body.nav-open::before {
 }
 .panel img { width: 100%; border-radius: var(--radius-sm); }
 
-/* ---------- Quick tags bar (above the tab bar) ---------- */
+/* ---------- Topic tags: floating bar above the tab bar ---------- */
 .power {
   position: fixed;
-  bottom: calc(var(--tabbar-h) + var(--safe-b));
-  left: 0;
-  width: 100%;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--tags-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(var(--content-max), calc(100% - 16px));
   height: var(--tags-h);
   margin: 0;
-  padding: 0 12px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-  border: none;
-  border-top: 1px solid var(--border);
+  padding: 0 8px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
   outline: none;
   font-family: var(--font-primary);
   font-size: 11px;
@@ -512,10 +497,13 @@ body.nav-open::before {
   gap: 8px;
   align-items: center;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 8px;
   scrollbar-width: none;
 }
 .power::-webkit-scrollbar { display: none; }
-.power > a { flex: 0 0 auto; }
+.power > a { flex: 0 0 auto; scroll-snap-align: start; }
 /* Centre the chips when they fit; auto margins (unlike justify-content:center)
    still let the row scroll to its first chip when it overflows */
 .power > a:first-of-type { margin-left: auto; }
@@ -525,7 +513,7 @@ body.nav-open::before {
 /* ---------- Live clock ---------- */
 .clock {
   position: fixed;
-  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--safe-b) + 10px);
+  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 10px);
   right: 12px;
   padding: 3px 10px;
   text-align: center;
@@ -562,7 +550,7 @@ body.nav-open::before {
   background: var(--surface);
   color: var(--color-primary-d);
   position: fixed;
-  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--safe-b) + 40px);
+  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 40px);
   right: 0;
   width: 44px;
   height: 44px;
@@ -587,7 +575,7 @@ body.nav-open::before {
   position: fixed;
   width: min(320px, calc(100vw - 24px));
   right: 12px;
-  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--safe-b) + 92px);
+  bottom: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 92px);
   display: none;
   background: var(--surface);
   color: var(--text);
@@ -1238,7 +1226,7 @@ html { accent-color: var(--color-primary-d); scrollbar-color: var(--border-stron
 
 /* Glass bars need a touch more opacity on dark so text behind doesn't bleed through */
 [data-theme="dark"] .header { background: color-mix(in srgb, var(--surface) 94%, transparent); }
-[data-theme="dark"] .power  { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+[data-theme="dark"] .power  { background: color-mix(in srgb, var(--surface) 90%, transparent); border-color: var(--border-strong); }
 
 /* Active tab pill: lift the tab colour so it stays readable on dark */
 [data-theme="dark"] .tablink.active { color: color-mix(in srgb, var(--tab-color) 55%, #fff); }
