@@ -5,3 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 # Sites allowed to use the relay (comma-separated, exact origins)
 ALLOWED_ORIGINS = "https://news.gravitynull.in,https://gravitynull.in,https://www.gravitynull.in"
+
+# Workers Logs: keep request history (URL, status, timing) for the dashboard's Logs tab
+[observability]
+enabled = true

@@ -199,6 +199,7 @@ Links open the **normal** way (not in the reader) when:
 |---|---|
 | Live request log | `cd worker && npx wrangler tail` |
 | Requests, errors, CPU time | Cloudflare dashboard → **Workers & Pages → teakadai-reader → Metrics** |
+| Past requests (URL, status, timing) | Same page → **Logs** tab. History is on via `[observability]` in `worker/wrangler.toml`; the free plan keeps a few days |
 | What users see on failure | The "Reader view isn't available" screen, with an "Open original" button |
 
 Status codes the relay returns:
