@@ -381,3 +381,232 @@ function tkHideSkeleton() {
 }
 // Never leave the skeleton up if CSE is blocked or slow
 setTimeout(tkHideSkeleton, 10000);
+
+/* ---------- Reader view (feature-flagged) ---------- */
+// ROLLBACK SWITCH: leave TK_READER_ENDPOINT empty and news links open on the
+// publisher's site exactly as before. Set it to the reader relay's URL
+// (worker/reader-relay.js) to turn reader view on for everyone.
+// For testing on one device only, run in the browser console:
+//   localStorage.setItem('tk-reader-endpoint', 'https://<relay-url>/')
+// and localStorage.setItem('tk-reader', 'off') turns it off on that device.
+const TK_READER_ENDPOINT = '';
+
+// Sites whose pages can't be read this way (apps, video, social)
+const TK_READER_SKIP = /(^|\.)(x\.com|twitter\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|threads\.net|t\.me|whatsapp\.com)$/i;
+
+function tkReaderEndpoint() {
+  try {
+    if (localStorage.getItem('tk-reader') === 'off') return '';
+    return localStorage.getItem('tk-reader-endpoint') || TK_READER_ENDPOINT;
+  } catch (e) { return TK_READER_ENDPOINT; }
+}
+
+let tkReaderLoading = null;
+function tkLoadReader() {
+  if (tkReaderLoading) return tkReaderLoading;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = '/reader/reader.css';
+  document.head.appendChild(css);
+  const add = src => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('load failed: ' + src));
+    document.head.appendChild(s);
+  });
+  tkReaderLoading = Promise.all([add('/vendor/purify.min.js'), add('/vendor/Readability.js')])
+    .then(() => add('/reader/reader.js'))
+    .catch(err => { tkReaderLoading = null; throw err; });
+  return tkReaderLoading;
+}
+
+// Capture phase: runs before Google's own result-click handlers
+document.addEventListener('click', e => {
+  const endpoint = tkReaderEndpoint();
+  if (!endpoint) return;
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('.gsc-webResult a.gs-title, .gsc-webResult a.gs-image');
+  if (!a) return;
+  const url = a.getAttribute('data-ctorig') || a.href;
+  let host;
+  try { host = new URL(url).hostname; } catch (err) { return; }
+  if (!/^https?:/i.test(url) || TK_READER_SKIP.test(host)) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const title = (a.closest('.gsc-webResult').querySelector('a.gs-title') || a).textContent.trim();
+  tkLoadReader()
+    .then(() => window.TKReader.open(url, { endpoint, title }))
+    // Reader code couldn't load (offline, blocked): open the article the normal way
+    .catch(() => window.open(url, '_blank', 'noopener'));
+}, true);
+
+/* ---------- Reader view: header toggle ---------- */
+// Shown only when a relay is configured (so with the switch empty nothing
+// changes). Sits just left of the dark-mode button.
+function tkReaderOn() { return !!tkReaderEndpoint(); }
+
+function tkToast(msg) {
+  let t = document.querySelector('.tk-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.className = 'tk-toast';
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tkToast._t);
+  tkToast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function tkSyncReaderToggle() {
+  const on = tkReaderOn();
+  document.documentElement.classList.toggle('tk-reader-on', on);
+  const btn = document.getElementById('rvBtn');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', String(on));
+  btn.title = on ? 'Reader view is on: news opens ad-free here' : 'Reader view is off: news opens on the publisher’s site';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const themeBtn = document.getElementById('darkModeIcon') && document.getElementById('darkModeIcon').closest('button');
+  let configured = false;
+  try { configured = !!(localStorage.getItem('tk-reader-endpoint') || TK_READER_ENDPOINT); } catch (e) { configured = !!TK_READER_ENDPOINT; }
+  if (themeBtn && configured) {
+    const btn = document.createElement('button');
+    btn.id = 'rvBtn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Reader view');
+    btn.innerHTML = '<i class="material-icons" aria-hidden="true">chrome_reader_mode</i>';
+    btn.addEventListener('click', () => {
+      const turnOn = !tkReaderOn();
+      try { localStorage.setItem('tk-reader', turnOn ? 'on' : 'off'); } catch (e) {}
+      tkSyncReaderToggle();
+      tkToast(turnOn ? 'Reader view on · news opens ad-free in TeaKadai' : 'Reader view off · news opens on the publisher’s site');
+    });
+    themeBtn.before(btn);
+    document.body.classList.add('has-reader-toggle');
+  }
+  tkSyncReaderToggle();
+});
+
+/* ---------- Rich result cards ---------- */
+// Google CSE hands us each result's page metadata (og:site_name, full
+// og:title, og:description, author). index.html stores it in the `ready`
+// callback and calls tkEnrichResults from `rendered`. Any problem leaves
+// Google's default card untouched.
+const TK_RICH_RESULTS = true;
+
+const TK_DATE_PREFIX = /^\s*((?:\d+\s+(?:second|minute|hour|day|week)s?\s+ago)|(?:[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4}))\s*(?:\.\.\.|…)?\s*/;
+
+function tkCleanSite(name, host) {
+  const s = (name || '').trim();
+  if (!s || /^https?:|\/|^@/.test(s) || s.length > 40) {
+    const bare = host.replace(/^www\./, '').replace(/\.(com|in|net|org|co\.in|tv|news)$/i, '');
+    // 'business-standard' -> 'Business Standard'; multi-part hosts stay as they are
+    return bare.includes('.') ? bare : bare.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  return s;
+}
+
+function tkRelTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const mins = Math.round((Date.now() - d) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + (mins === 1 ? ' minute ago' : ' minutes ago');
+  const h = Math.round(mins / 60);
+  if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  const days = Math.round(h / 24);
+  if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function tkEnrichResults(resultElts) {
+  if (!TK_RICH_RESULTS) return;
+  const data = window.tkCseResults || [];
+  (resultElts || []).forEach((card, i) => {
+    try { tkEnrichCard(card, data[i]); } catch (e) { /* keep Google's card */ }
+  });
+}
+
+function tkEnrichCard(card, r) {
+  if (!card || !r || card.querySelector('.tk-rich')) return;
+  const meta = (r.richSnippet && r.richSnippet.metatags) || {};
+  const titleA = card.querySelector('a.gs-title');
+  const snippet = card.querySelector('.gs-snippet');
+  let host = r.visibleUrl || '';
+  try { host = new URL(titleA.getAttribute('data-ctorig') || titleA.href).hostname; } catch (e) {}
+  if (!titleA || !host) return;
+
+  // When: Google's "7 hours ago" prefix, else the page's own publish time
+  const plain = r.contentNoFormatting || '';
+  const m = TK_DATE_PREFIX.exec(plain);
+  const when = m ? m[1] : tkRelTime(meta.articlePublishedTime || meta.ogArticlePublishedTime || meta.datePublished || meta.articleModifiedTime);
+  const fresh = /^(?:\d+\s+(?:second|minute)s?\s+ago|just now)$/.test(when) || /^1 hour ago$/.test(when);
+
+  // Source row: favicon · site name · time
+  const row = document.createElement('div');
+  row.className = 'tk-rich';
+  const fav = document.createElement('img');
+  fav.className = 'tk-rich__fav';
+  fav.alt = '';
+  fav.loading = 'lazy';
+  fav.width = fav.height = 16;
+  fav.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+  fav.onerror = () => fav.remove();
+  const site = document.createElement('span');
+  site.className = 'tk-rich__site';
+  site.textContent = tkCleanSite(meta.ogSiteName || meta.applicationName, host);
+  row.append(fav, site);
+  if (when) {
+    const time = document.createElement('span');
+    time.className = 'tk-rich__time';
+    time.textContent = when;
+    row.appendChild(time);
+  }
+  if (fresh) {
+    const badge = document.createElement('span');
+    badge.className = 'tk-rich__new';
+    badge.textContent = 'NEW';
+    row.appendChild(badge);
+  }
+  const rv = document.createElement('span');
+  rv.className = 'tk-rich__reader';
+  rv.title = 'Opens in reader view';
+  rv.innerHTML = '<i class="material-icons" aria-hidden="true">chrome_reader_mode</i>';
+  row.appendChild(rv);
+
+  // Headline: the full og:title when Google cut the title short
+  const full = (meta.ogTitle || meta.twitterTitle || '').trim();
+  const shown = titleA.textContent.trim();
+  if (full && full.length >= shown.replace(/\s*(\.\.\.|…)$/, '').length && full.length < 220) {
+    titleA.textContent = full;
+  }
+
+  // Summary: the page's own description, else Google's snippet minus the date
+  if (snippet) {
+    const desc = (meta.ogDescription || meta.twitterDescription || '').trim();
+    if (desc.length > 40) snippet.textContent = desc;
+    else if (m) snippet.textContent = plain.slice(m[0].length);
+    snippet.classList.add('tk-rich__summary');
+  }
+
+  // Byline
+  const author = (meta.author || '').trim();
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF]/g, '');
+  const sameAsSite = norm(author) === norm(site.textContent) || norm(host).includes(norm(author));
+  if (author && !sameAsSite && !/^https?:|^@/.test(author) && author.length < 60) {
+    const by = document.createElement('div');
+    by.className = 'tk-rich__by';
+    by.textContent = 'By ' + author;
+    (snippet ? snippet.parentNode : card).appendChild(by);
+  }
+
+  const inner = card.querySelector('.gs-webResult') || card;
+  inner.insertBefore(row, inner.firstChild);
+  card.classList.add('tk-rich-card');
+}

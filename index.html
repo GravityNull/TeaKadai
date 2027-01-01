@@ -45,10 +45,13 @@
       window.__gcse = {
         searchCallbacks: {
           web: {
+            // Keep each result's page metadata (site name, full headline, author) for the rich cards
+            ready: function (name, q, promos, results) { window.tkCseResults = results || []; },
             starting: function () { document.documentElement.classList.add('tk-loading'); },
-            rendered: function () {
+            rendered: function (name, q, promoElts, resultElts) {
               document.documentElement.classList.remove('tk-loading');
               if (window.tkHideSkeleton) tkHideSkeleton();
+              if (window.tkEnrichResults) tkEnrichResults(resultElts);
             }
           }
         }
