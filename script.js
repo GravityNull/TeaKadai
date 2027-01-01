@@ -389,7 +389,7 @@ setTimeout(tkHideSkeleton, 10000);
 // For testing on one device only, run in the browser console:
 //   localStorage.setItem('tk-reader-endpoint', 'https://<relay-url>/')
 // and localStorage.setItem('tk-reader', 'off') turns it off on that device.
-const TK_READER_ENDPOINT = '';
+const TK_READER_ENDPOINT = 'https://teakadai-reader.teakadai.workers.dev/';
 
 // Sites whose pages can't be read this way (apps, video, social)
 const TK_READER_SKIP = /(^|\.)(x\.com|twitter\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|threads\.net|t\.me|whatsapp\.com)$/i;
