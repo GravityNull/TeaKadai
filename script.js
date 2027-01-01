@@ -381,3 +381,63 @@ function tkHideSkeleton() {
 }
 // Never leave the skeleton up if CSE is blocked or slow
 setTimeout(tkHideSkeleton, 10000);
+
+/* ---------- Reader view (feature-flagged) ---------- */
+// ROLLBACK SWITCH: leave TK_READER_ENDPOINT empty and news links open on the
+// publisher's site exactly as before. Set it to the reader relay's URL
+// (worker/reader-relay.js) to turn reader view on for everyone.
+// For testing on one device only, run in the browser console:
+//   localStorage.setItem('tk-reader-endpoint', 'https://<relay-url>/')
+// and localStorage.setItem('tk-reader', 'off') turns it off on that device.
+const TK_READER_ENDPOINT = '';
+
+// Sites whose pages can't be read this way (apps, video, social)
+const TK_READER_SKIP = /(^|\.)(x\.com|twitter\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|threads\.net|t\.me|whatsapp\.com)$/i;
+
+function tkReaderEndpoint() {
+  try {
+    if (localStorage.getItem('tk-reader') === 'off') return '';
+    return localStorage.getItem('tk-reader-endpoint') || TK_READER_ENDPOINT;
+  } catch (e) { return TK_READER_ENDPOINT; }
+}
+
+let tkReaderLoading = null;
+function tkLoadReader() {
+  if (tkReaderLoading) return tkReaderLoading;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = '/reader/reader.css';
+  document.head.appendChild(css);
+  const add = src => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('load failed: ' + src));
+    document.head.appendChild(s);
+  });
+  tkReaderLoading = Promise.all([add('/vendor/purify.min.js'), add('/vendor/Readability.js')])
+    .then(() => add('/reader/reader.js'))
+    .catch(err => { tkReaderLoading = null; throw err; });
+  return tkReaderLoading;
+}
+
+// Capture phase: runs before Google's own result-click handlers
+document.addEventListener('click', e => {
+  const endpoint = tkReaderEndpoint();
+  if (!endpoint) return;
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('.gsc-webResult a.gs-title, .gsc-webResult a.gs-image');
+  if (!a) return;
+  const url = a.getAttribute('data-ctorig') || a.href;
+  let host;
+  try { host = new URL(url).hostname; } catch (err) { return; }
+  if (!/^https?:/i.test(url) || TK_READER_SKIP.test(host)) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const title = (a.closest('.gsc-webResult').querySelector('a.gs-title') || a).textContent.trim();
+  tkLoadReader()
+    .then(() => window.TKReader.open(url, { endpoint, title }))
+    // Reader code couldn't load (offline, blocked): open the article the normal way
+    .catch(() => window.open(url, '_blank', 'noopener'));
+}, true);

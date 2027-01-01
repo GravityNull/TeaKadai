@@ -1,0 +1,7 @@
+name = "teakadai-reader"
+main = "reader-relay.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites allowed to use the relay (comma-separated, exact origins)
+ALLOWED_ORIGINS = "https://news.gravitynull.in,https://gravitynull.in,https://www.gravitynull.in"
