@@ -1776,3 +1776,17 @@ body:has(.power.is-open) .tk-dock .a2a_floating_style { opacity: 1; pointer-even
   box-shadow: var(--shadow-brand);
 }
 .tk-source.is-active .material-icons { color: #fff; }
+
+/* ==========================================================================
+   Google CSE mobile layout fixes
+   On phones Google serves a different layout: a white scroll fade on the
+   filter row, light-grey divider bars between results, a 375px width cap,
+   and the thumbnail beside the summary (a narrow column).
+   ========================================================================== */
+.gsc-control-cse .gsc-refinementsGradient,
+.gsc-control-cse .gsc-webResult-divider { display: none !important; }
+.gsc-control-cse .gsc-wrapper { max-width: none !important; }
+@media (max-width: 599px) {
+  /* Four lines fill the height of the thumbnail beside the summary */
+  .gsc-control-cse .tk-rich-card .tk-rich__summary { -webkit-line-clamp: 4; line-clamp: 4; }
+}
