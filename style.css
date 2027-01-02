@@ -1724,3 +1724,55 @@ body:has(.power.is-open) .tk-dock .a2a_floating_style { opacity: 1; pointer-even
   border-color: var(--border-strong) !important;
   background: color-mix(in srgb, var(--surface) 90%, transparent) !important;
 }
+
+/* ==================================================================
+   Source filter: [All results] [Choose source ▾]  (built by script.js)
+   ================================================================== */
+/* Only "All results" (the first tab) stays visible; every source tab, including
+   fresh copies Google swaps in after a pick, lives in the dropdown instead.
+   (Google resets the area's own classes, so this keys off the dropdown itself.) */
+.gsc-control-cse .gsc-refinementBlock:has(> .tk-source) > .gsc-refinementHeader:not(:first-child),
+.gsc-control-cse .gsc-refinementHeader.tk-src-hidden { display: none !important; }
+
+.tk-source {
+  position: relative;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.tk-source select {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 220px;
+  margin: 0;
+  padding: 6px 32px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 12px/1.4 var(--font-primary);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+.tk-source select:hover { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--border)); box-shadow: var(--shadow-sm); }
+.tk-source select:active { transform: scale(.97); }
+.tk-source select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.tk-source option { background: var(--surface); color: var(--text); }
+.tk-source .material-icons {
+  position: absolute;
+  right: 9px;
+  font-size: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+/* A source is chosen: highlight like the active "All results" pill */
+.tk-source.is-active select {
+  border-color: transparent;
+  background: var(--brand-grad);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+.tk-source.is-active .material-icons { color: #fff; }

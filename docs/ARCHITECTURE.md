@@ -87,7 +87,7 @@ flowchart TB
 |---|---|---|
 | Top bar | `.logo`, `#myBtnn` (menu), `#myBtn` (back to top), `#rvBtn` (reader toggle, injected by JS), `#ptBtn` (theme) | Fixed, gradient background. |
 | Ribbon | `.ribbon` accordion | "Live News ☕ 100% Ads‑free WebApp". |
-| Search | `<div class="gcse-search">` | Google renders the search box, source filters and results here. |
+| Search | `<div class="gcse-search">` | Google renders the search box, source tabs and results here. On the main page the source tabs are folded into **[All results] [Choose source ▾]** by `tkSyncSourcePicker()` (see below). |
 | Skeleton | `#tkSkeleton` | Placeholder cards until the first results arrive. |
 | Bottom dock | `.tk-dock`, built by `script.js` from the share widget, `<nav class="power">`, `.tk-tags-toggle` and `#clockDisplay` | One row: **[share] [topic pills] [+] [live time]**. The pill bar is absolutely placed in the gap between the buttons, and the **+** opens it as a panel above the whole row (the button becomes **×**). The clock shows time over date. Main page only. |
 | Bottom tabs | `<nav class="header">` | Tamil · Tech · Cinema · World · Market. |
@@ -109,6 +109,7 @@ The inline `<head>` script does three things before anything renders:
 | Active chip | `syncChipsToQuery` | Rings and centres the chip that matches the current query. |
 | Skeleton | `tkShowSkeleton`, `tkHideSkeleton` | With a 10 s safety timeout. |
 | Rich cards | `tkEnrichResults`, `tkEnrichCard` | See [§5](#5-flow-rich-result-cards). |
+| Source dropdown | `tkSyncSourcePicker` | Keeps Google's first tab (All results) and hides the rest behind a native `<select>`; choosing an option clicks Google's own hidden tab. A `MutationObserver` re-syncs when Google swaps tabs or resets their classes; the sync only writes when something differs, so it never loops. |
 | Reader hooks | `tkReaderEndpoint`, `tkLoadReader`, click interceptor | See [§6](#6-flow-reader-view). |
 | Reader toggle | `tkSyncReaderToggle`, `tkToast` | Header switch + confirmation toast. |
 

@@ -532,6 +532,7 @@ function tkRelTime(iso) {
 }
 
 function tkEnrichResults(resultElts) {
+  try { tkSyncSourcePicker(); } catch (e) { /* keep Google's source tabs */ }
   if (!TK_RICH_RESULTS) return;
   const data = window.tkCseResults || [];
   (resultElts || []).forEach((card, i) => {
@@ -638,3 +639,62 @@ document.addEventListener('DOMContentLoaded', () => {
   updateClock();
   window.dispatchEvent(new Event('resize'));   // re-measure whether the pills overflow
 });
+
+/* ---------- Source filter: [All results] [Choose source ▾] ---------- */
+// Google renders one tab per source (Federal, Vikatan, ...). We keep the
+// first ("All results") as a pill, hide the rest, and offer them in a native
+// <select>. Choosing an option clicks Google's own (hidden) tab, so search
+// behaviour is unchanged. Called on every results render; safe to repeat.
+function tkSyncSourcePicker() {
+  const area = document.querySelector('.gsc-control-cse .gsc-refinementsArea');
+  if (!area) return;
+  const headers = Array.from(area.querySelectorAll('.gsc-refinementHeader'));
+  if (headers.length < 3) return;                      // nothing worth a dropdown
+  const all = headers[0];
+  const sources = headers.slice(1);
+  const label = h => h.textContent.trim();
+
+  let wrap = area.querySelector('.tk-source');
+  if (!wrap) {
+    wrap = document.createElement('label');
+    wrap.className = 'tk-source';
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Filter by news source');
+    sel.addEventListener('change', () => {
+      const current = Array.from(area.querySelectorAll('.gsc-refinementHeader'));
+      const target = sel.value ? current.find(h => label(h) === sel.value) : current[0];
+      if (target) target.click();
+    });
+    const chev = document.createElement('i');
+    chev.className = 'material-icons';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = 'expand_more';
+    wrap.append(sel, chev);
+    // Google swaps in fresh tabs and flips their classes when a source is
+    // picked: re-sync (at most once per frame). The sync below only writes
+    // when something differs, so its own changes don't re-trigger this.
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; try { tkSyncSourcePicker(); } catch (e) {} });
+    }).observe(area, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+  // keep the dropdown right after "All results", even if Google re-rendered
+  if (all.nextElementSibling !== wrap) all.after(wrap);
+
+  const sel = wrap.querySelector('select');
+  const names = sources.map(label);
+  if (sel.dataset.names !== names.join('|')) {
+    sel.textContent = '';
+    sel.add(new Option('Choose source', ''));
+    names.forEach(n => sel.add(new Option(n, n)));
+    sel.dataset.names = names.join('|');
+  }
+  sources.forEach(h => { if (!h.classList.contains('tk-src-hidden')) h.classList.add('tk-src-hidden'); });
+
+  const active = area.querySelector('.gsc-refinementhActive');
+  const chosen = active && active !== all ? label(active) : '';
+  if (sel.value !== chosen) sel.value = chosen;
+  if (wrap.classList.contains('is-active') !== !!chosen) wrap.classList.toggle('is-active');
+}
