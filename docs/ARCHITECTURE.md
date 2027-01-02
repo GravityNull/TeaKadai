@@ -89,7 +89,7 @@ flowchart TB
 | Ribbon | `.ribbon` accordion | "Live News ☕ 100% Ads‑free WebApp". |
 | Search | `<div class="gcse-search">` | Google renders the search box, source filters and results here. |
 | Skeleton | `#tkSkeleton` | Placeholder cards until the first results arrive. |
-| Topic bar | `<nav class="power">` + `.tk-tags-toggle` | Floating pill bar with 15 topics; the arrow expands it into a panel. |
+| Topic bar | `<nav class="power">` + `.tk-tags-toggle` | Floating pill bar with 15 topics; the **+** button expands it into a panel (and becomes **×**). |
 | Bottom tabs | `<nav class="header">` | Tamil · Tech · Cinema · World · Market. |
 | Side menu | `#mySidenav` → `<iframe src="/sidenav.html">` | An iframe, not `<embed>`, so it works in every browser and in the VS Code preview. |
 
@@ -105,7 +105,7 @@ The inline `<head>` script does three things before anything renders:
 |---|---|---|
 | Theme | `applyTheme`, `toggleDarkMode` | Circular View-Transition reveal; syncs tabs and the side menu via the `storage` event. |
 | Navigation | `openNav`, `closeNav`, `setActiveTab`, `topFunction` | Side menu, tabs, scroll to top. |
-| Topic bar | overflow detection + `setOpen()` | Shows the ⌃ arrow only when pills overflow. The panel closes on a pill tap, an outside tap or Esc. |
+| Topic bar | overflow detection + `setOpen()` | Shows the **+** button only when pills overflow; it rotates into **×** while open. The panel closes on a pill tap, an outside tap or Esc. |
 | Active chip | `syncChipsToQuery` | Rings and centres the chip that matches the current query. |
 | Skeleton | `tkShowSkeleton`, `tkHideSkeleton` | With a 10 s safety timeout. |
 | Rich cards | `tkEnrichResults`, `tkEnrichCard` | See [§5](#5-flow-rich-result-cards). |
@@ -268,7 +268,7 @@ All colours, shadows and sizes are **CSS custom properties** in `:root`, overrid
 | Text | `--text`, `--muted`, `--url` |
 | Brand | `--color-primary`, `--color-primary-d`, `--brand-grad`, `--header-grad`, `--ribbon-grad` |
 | Chip colours | `--color-danger`, `--color-success`, `--color-warning`, `--color-purple` (+ `-d` variants) |
-| Layout | `--header-h` 52px, `--tabbar-h` 58px, `--tags-h` 42px, `--content-max` 720px |
+| Layout | `--header-h` 52px, `--tabbar-h` 58px, `--tags-h` 42px, `--content-max` 720px, `--thumb-w`/`--thumb-h` result thumbnails (128×96, 160×120 from 600px) |
 | Shape | `--radius-sm` 8px, `--radius-md` 14px, `--radius-pill` |
 | Motion | `--ease`, `--ease-spring`, `--transition` |
 
@@ -283,7 +283,7 @@ Each level pairs a tight "contact" shadow with a soft ambient one, tinted navy. 
 | `--shadow-md` | Search box (rest), ribbon |
 | `--shadow-lg` | Card hover, topic bar, share button, toast |
 | `--shadow-xl` | Side menu, info panel, open topic panel |
-| `--shadow-brand` | Gradient buttons: install, active filter, current page, open arrow |
+| `--shadow-brand` | Gradient buttons: install, active filter, current page, open topic button (×) |
 | `--ring` | Keyboard focus around cards and the search box |
 
 Coloured chips cast a shadow in **their own hue** through a per-chip `--chip-c` variable.

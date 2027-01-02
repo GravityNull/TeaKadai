@@ -52,6 +52,8 @@
   --safe-b:    env(safe-area-inset-bottom, 0px);
   --bottom-bar-h: calc(var(--tabbar-h) + var(--tags-h) + var(--tags-gap) + var(--safe-b) + 24px);
   --content-max: 720px;
+  --thumb-w:   128px;   /* result thumbnails (4:3) */
+  --thumb-h:   96px;
 
   /* Shape & depth */
   --radius-sm: 8px;
@@ -574,7 +576,8 @@ body.nav-open::before {
   color: #fff;
   z-index: 61;
 }
-.tk-tags-toggle[aria-expanded="true"] .material-icons { transform: rotate(180deg); }
+/* + turns into x when the panel is open */
+.tk-tags-toggle[aria-expanded="true"] .material-icons { transform: rotate(45deg); }
 [data-theme="dark"] .tk-tags-toggle { background: color-mix(in srgb, var(--surface) 90%, transparent); border-color: var(--border-strong); }
 [data-theme="dark"] .tk-tags-toggle[aria-expanded="true"] { background: var(--brand-grad); border-color: transparent; }
 
@@ -1115,15 +1118,15 @@ table.gssb_c, .gssb_c table, .gssb_m {
 .gsc-control-cse .gs-snippet b { color: var(--text) !important; font-weight: 600; }
 .gsc-control-cse .gs-web-image-box,
 .gsc-control-cse .gs-promotion-image-box {
-  width: 96px !important;
+  width: calc(var(--thumb-w) + 14px) !important;
   padding: 2px 14px 0 0 !important;
 }
 .gsc-control-cse .gs-web-image-box .gs-image-scalable,
 .gsc-control-cse .gs-web-image-box a.gs-image { display: block; }
 .gsc-control-cse .gs-web-image-box img.gs-image,
 .gsc-control-cse .gs-promotion-image-box img.gs-promotion-image {
-  width: 96px !important;
-  height: 72px !important;
+  width: var(--thumb-w) !important;
+  height: var(--thumb-h) !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: cover;
@@ -1132,9 +1135,7 @@ table.gssb_c, .gssb_c table, .gssb_m {
   background: var(--surface-2);
 }
 @media (min-width: 600px) {
-  .gsc-control-cse .gs-web-image-box,
-  .gsc-control-cse .gs-web-image-box img.gs-image { width: 120px !important; }
-  .gsc-control-cse .gs-web-image-box img.gs-image { height: 84px !important; }
+  :root { --thumb-w: 160px; --thumb-h: 120px; }
 }
 
 /* Per-result labels / file-type badges */
@@ -1218,7 +1219,7 @@ table.gssb_c, .gssb_c table, .gssb_m {
 .tk-skeleton[hidden] { display: none; }
 .tk-skel-card {
   display: grid;
-  grid-template-columns: 1fr 96px;
+  grid-template-columns: 1fr var(--thumb-w);
   gap: 14px;
   padding: 16px;
   background: var(--surface);
@@ -1235,7 +1236,7 @@ table.gssb_c, .gssb_c table, .gssb_m {
 .tk-skel-line.lg { height: 16px; width: 85%; }
 .tk-skel-line.sm { width: 40%; }
 .tk-skel-line:last-child { margin-bottom: 0; width: 70%; }
-.tk-skel-thumb { width: 96px; height: 72px; border-radius: 10px; }
+.tk-skel-thumb { width: var(--thumb-w); height: var(--thumb-h); border-radius: 10px; }
 @keyframes tkShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
 /* ---------- Floating share button (AddToAny) ---------- */
@@ -1428,6 +1429,8 @@ html { accent-color: var(--color-primary-d); scrollbar-color: var(--border-stron
 .gsc-control-cse .gs-image-box,
 .gsc-control-cse .gs-web-image-box,
 .gsc-control-cse .gs-promotion-image-box { height: auto !important; }
+/* ...and the faint grey overlay Google paints over the wrapper (shows beside larger thumbnails) */
+.gsc-control-cse .gs-image-box::after { display: none !important; }
 .gsc-control-cse .gs-image-box a.gs-image {
   width: auto !important;
   height: auto !important;
