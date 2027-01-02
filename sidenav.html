@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-/* Side menu is loaded via <embed>, so it follows the site theme on its own */
+/* Side menu is loaded in an iframe, so it follows the site theme on its own */
 (function () {
   var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
   function apply() {
@@ -16,86 +16,117 @@
 })();
 </script>
 <style>
+/* ---------- Theme tokens ---------- */
 :root {
   color-scheme: light;
-  --sn-bg: #ffffff; --sn-text: #121826; --sn-muted: #5a6375;
+  --sn-bg: #f5f7fb; --sn-card: #ffffff; --sn-text: #121826; --sn-muted: #5a6375;
   --sn-border: #e2e6ee; --sn-link: #354be8;
-  --sn-shadow: 0 -4px 14px rgba(16,24,40,.08);
+  --sn-card-shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 12px -4px rgba(16,24,40,.08);
+  --sn-foot-shadow: 0 -4px 14px rgba(16,24,40,.08);
+  --sn-font: "hind", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sn-ease: cubic-bezier(.2,.7,.2,1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --sn-bg: #151920; --sn-text: #e6e9ef; --sn-muted: #a3acbb;
+  --sn-bg: #0f1217; --sn-card: #151920; --sn-text: #e6e9ef; --sn-muted: #a3acbb;
   --sn-border: #29303a; --sn-link: #8f9dff;
-  --sn-shadow: 0 -1px 0 rgba(255,255,255,.04), 0 -6px 18px rgba(0,0,0,.5);
-}
-html, body { margin: 0; background: var(--sn-bg); color: var(--sn-text); transition: background-color .3s ease, color .3s ease; }
-a { color: var(--sn-link); text-decoration: none; }
-a:hover { text-decoration: underline; }
-hr { border: none; border-top: 1px solid var(--sn-border); margin: 14px 0; }
-h2 { font-family: "hind", sans-serif; font-size: 15px; line-height: 1.35; margin: 6px 0 8px; }
-iframe { border-radius: 10px; }
-</style>
-<style> 
-   
-.fnt {
-  font-family: "hind", sans-serif;
-  font-size: 13px;
+  --sn-card-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 4px 14px -4px rgba(0,0,0,.5);
+  --sn-foot-shadow: 0 -1px 0 rgba(255,255,255,.04), 0 -6px 18px rgba(0,0,0,.5);
 }
 
-.text-block {
-  font-family: "acme", sans-serif;
-  position: absolute;
-  bottom: -20%;
-  left: 100px;
+/* ---------- Page ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--sn-bg);
   color: var(--sn-text);
-  padding-left: 10px;
-  width: 150px;
-  font-size: 10px;
+  font-family: var(--sn-font);
+  transition: background-color .3s ease, color .3s ease;
+  /* Hide scrollbars but keep scrolling */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
- 
-  
-.notification {
-  font-family: "hind", sans-serif;
-  background-color: yellow;
-  color: black;
-  text-decoration: none;
-  padding: 2px 15px;
-  position: relative;
-  display: inline-block;
-  border-radius: 1px;
-  border-color: black;
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+a { color: var(--sn-link); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+
+.sn-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 18px;
 }
 
-.notification:hover {
-  background: gold;
+/* ---------- Cards ---------- */
+.sn-card {
+  background: var(--sn-card);
+  border: 1px solid var(--sn-border);
+  border-radius: 14px;
+  box-shadow: var(--sn-card-shadow);
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sn-muted);
+  text-align: center;
 }
+.sn-card h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--sn-text);
+}
+.sn-card p { margin: 0; }
+.sn-card p + p { margin-top: 6px; }
+.sn-card b { color: var(--sn-text); }
 
-.notification .badge {
-  font-family: "hind", sans-serif;
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  padding: 3px 9px;
-  border-radius: 50%;
-  background-color: red;
-  color: white;
-}  
-  
+.sn-social { padding: 10px 8px; display: flex; justify-content: center; }
+.sn-social iframe { border: none; overflow: hidden; border-radius: 10px; max-width: 100%; }
+
+/* Feature list: emoji as the bullet */
+.sn-features {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+.sn-features li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: start;
+}
+.sn-features .sn-ico { text-align: center; }
+.sn-note { margin-top: 10px !important; font-weight: 600; color: var(--sn-text); }
+
+/* ---------- Footer: pinned to the bottom of the menu ---------- */
+.sn-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--sn-card);
+  border-top: 1px solid var(--sn-border);
+  box-shadow: var(--sn-foot-shadow);
+  padding: 12px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+.sn-actions { display: flex; justify-content: center; gap: 8px; }
+.sn-actions a:hover { text-decoration: none; }
+.sn-version { margin-top: 8px; font-size: 11px; color: var(--sn-muted); letter-spacing: .02em; }
+
 /* Footer buttons: gradient pills that glow in their own colour (matches style.css chips) */
 .aa, .bb {
-  font-family: "hind", sans-serif;
   color: #fff;
-  text-decoration: none;
-  padding: 7px 14px;
-  margin: 0 3px;
-  position: relative;
+  padding: 8px 16px;
   display: inline-block;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
-  min-width: 108px;
-  transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s cubic-bezier(.2,.7,.2,1), filter .2s;
+  min-width: 118px;
+  transition: transform .2s var(--sn-ease), box-shadow .2s var(--sn-ease), filter .2s;
 }
 .aa {
   background: linear-gradient(120deg, #26A69A, #00897B);
@@ -110,154 +141,57 @@ iframe { border-radius: 10px; }
 [data-theme="dark"] .aa { background: linear-gradient(120deg, #1e9488, #0f6f66); }
 [data-theme="dark"] .bb { background: linear-gradient(120deg, #d9443a, #a8231d); }
 
-.footer {
- position: fixed;
-bottom: 1px;
-right: 1px;
-left: 1px;
-z-index: 1111111;
-font-size: 14px;
-border-radius: 0%;
-border: 0;
-outline: 0;
-background-color: var(--sn-bg);
-color: var(--sn-text);
-border-top: 1px solid var(--sn-border);
-
-width: 99%;
-height: 99px;  
-opacity: 1;
-filter: alpha(opacity=90);
-box-shadow: var(--sn-shadow);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }
-
 </style>
 
-<style>
-/* Hide scrollbars site-wide but preserve scrolling */
-html, body {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-html::-webkit-scrollbar, body::-webkit-scrollbar {
-  width: 0; height: 0; background: transparent;
-}
+<main class="sn-main">
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+  <!-- Facebook page -->
+  <section class="sn-card sn-social" aria-label="GravityNull on Facebook">
+    <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fgravitynull&width=300&height=25&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=true&appId" width="300" height="75" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="GravityNull on Facebook" loading="lazy"></iframe>
+  </section>
 
-</style>
+  <!-- About -->
+  <section class="sn-card">
+    <h2>Flash News on the go 🚀</h2>
+    <p>GravityNull TeaKadai is a simple flash news web app, developed and maintained by
+      <a href="https://fb.com/roobenk" target="_blank" rel="noopener">Rooban</a>.</p>
+    <p>Using this app you can find the all over Tamil flash news happening in and around <b>Tamilnadu</b>.</p>
+  </section>
 
+  <!-- How it works -->
+  <section class="sn-card">
+    <h2>Powered by Google's CSE API 🛰</h2>
+    <p>GravityNull fetches the flash news from the Google's trusted Programmable Search Engine and official third-party API.</p>
+  </section>
 
+  <!-- What's new -->
+  <section class="sn-card">
+    <h2>🎉 7th Year Edition – Thank you for being part of our journey! 🥳</h2>
+    <ul class="sn-features">
+      <li><span class="sn-ico">🧭</span><span>Clutter-free navigation – Experience all news in one single page</span></li>
+      <li><span class="sn-ico">🌙</span><span>Brand new dark mode reader for a smoother experience</span></li>
+      <li><span class="sn-ico">⚡</span><span>One-click PWA installation – just 1MB</span></li>
+      <li><span class="sn-ico">🔒</span><span>Simple and secure with Cloudflare’s fastest CDN</span></li>
+    </ul>
+    <p class="sn-note">😄 And we’re still 100% ad-free ☕</p>
+  </section>
 
+  <!-- Open source -->
+  <section class="sn-card">
+    <p>We're open 🔓 feel free to fork 🍴 customize 🛠️ and rebuild the way you love ❤️✨️</p>
+    <p>All the build and code changes are backed up in this
+      <a href="https://github.com/GravityNull/teakadai" target="_blank" rel="noopener">GitHub repository</a>.</p>
+  </section>
 
+</main>
 
-<center>
-<!-- <blockquote class="twitter-tweet"><p lang="ta" dir="ltr">நாம் படிக்கும் அன்றாட செய்திகளில் புனையபடும் பல பொய் செய்திகளை கண்டுஅறிந்து, உண்மை தன்மையை உறுதி படுத்தி வரும் <a href="https://twitter.com/youturn_in?ref_src=twsrc%5Etfw">@youturn_in</a> காக 😊,<a href="https://twitter.com/Iyankarthikeyan?ref_src=twsrc%5Etfw">@Iyankarthikeyan</a> <a href="https://t.co/aq8XO3FSDS">pic.twitter.com/aq8XO3FSDS</a></p>&mdash; Rooban K. (@roobank1) <a href="https://twitter.com/roobank1/status/1205743063093563392?ref_src=twsrc%5Etfw">December 14, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script> -->
-<iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fgravitynull&width=300&height=25&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=true&appId" width="300" height="75" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
-</center>
-  
-
-<style>
-
-.post {
-  font-family: 'acme', sans-serif;
-  padding: 20px;
-  line-height: 20pt;
-  background-color: var(--sn-bg);
-  color: var(--sn-text);
-  overflow: auto;
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-  font-size: 12px;
-}
-
-.post::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
-  background: transparent; /* optional: make scrollbar area transparent */
-}
-
-</style>
-
-<center>
-
-<div class="post">
-
-<center>
-    
-<h2> Flash News on the go 🚀 </h2>
-  
-GravityNull TeaKadai is a simple flash news web app, developed and maintained by 
-  <a href="https://fb.com/roobenk" target="_blank">
-  <b>Rooban</b></a><br />  
-  Using this app you can find the all over Tamil flash news happening in and around <b>Tamilnadu</b> 
-<br /> <hr>
-  
-
-<h2>Powered by Google's CSE & Twitter's LIST API 🛰</h2>
-    
-GravityNull fetches the flash news from the Google's trusted Programmable Search Engine and official thirdpary's <b>Twitter aka X tweets</b>, with the help of a curated List API.
-<br /> <hr>
-
-<h2>🎉 7th Year Edition – Thank you for being part of our journey! 🥳</h2>
-  
-
-🧭 Clutter-free navigation – Experience all news in one single page <br>
-🌙 Brand new dark mode reader for a smoother experience <br>
-⚡ One-click PWA installation – just 1MB <br>
-🔒 Simple and secure with Cloudflare’s fastest CDN <br>
-
-😄 And we’re still 100% ad-free ☕
-<br /> <hr>
- 
-  
-<br>  
-We're open 🔓 feel free to fork 🍴 customize 🛠️ and rebuild the way you love ❤️✨️ 
-<br>
-All the build and code changes are backed up in this 
-<a href="https://github.com/GravityNull/teakadai" target="_blank">
-<b>GitHub repository.</b></a>
-  
-<br /> 
-    
-<hr>
-
-</center>
-
-<center class="footer">             
-  
-<hr>
-<b class="fnt">  
-<a href="https://github.com/gravitynull/teakadai/" target="_top">
-  <span class="bb">Fork this App</span></a>
-<a href="https://gravitynull.in/" target="_top">
-  <span class="aa">Read our Blog</span></a>
-<hr> 
-v14042026 
-<!-- Composite End -->  
-
-</center>
-</div>
-</center>
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-  
-
-  
-
+<footer class="sn-footer">
+  <div class="sn-actions">
+    <a href="https://github.com/gravitynull/teakadai/" target="_top"><span class="bb">Fork this App</span></a>
+    <a href="https://gravitynull.in/" target="_top"><span class="aa">Read our Blog</span></a>
+  </div>
+  <div class="sn-version">v14042026</div>
+</footer>
