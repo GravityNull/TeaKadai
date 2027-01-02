@@ -91,7 +91,7 @@ flowchart TB
 | Skeleton | `#tkSkeleton` | Placeholder cards until the first results arrive. |
 | Bottom dock | `.tk-dock`, built by `script.js` from the share widget, `<nav class="power">`, `.tk-tags-toggle` and `#clockDisplay` | One row: **[share] [topic pills] [+] [live time]**. The pill bar is absolutely placed in the gap between the buttons, and the **+** opens it as a panel above the whole row (the button becomes **×**). The clock shows time over date. Main page only. |
 | Bottom tabs | `<nav class="header">` | Tamil · Tech · Cinema · World · Market. |
-| Side menu | `#tkMenu`, built by `script.js` (`TK_UNIFIED_MENU`) | One drawer: ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook, About, Fork / Blog. Replaces `#mySidenav` on the home and search pages. |
+| Side menus | `#tkMenu` (☰, left) and `#tkAbout` (ⓘ, right), built by `script.js` (`TK_UNIFIED_MENU`, `tkMakeDrawer`) | Left: ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook, Fork / Blog. Right: About TeaKadai. Replace `#mySidenav` on the home and search pages. |
 | Old side menu | `#mySidenav` → `<iframe src="/sidenav.html">` | Still used by the older pages (no theme button). An iframe, not `<embed>`, so it works in every browser. |
 
 The inline `<head>` script does three things before anything renders:

@@ -524,11 +524,12 @@ document.addEventListener('DOMContentLoaded', () => {
   tkSyncReaderToggle();
 });
 
-/* ---------- Side menu: one drawer for everything ---------- */
-// The ☰ button opens a single drawer: the ads-free ribbon, quick actions
-// (dark mode, reader mode, Live on X, donate), Facebook, About and the
-// Fork / Blog buttons. It replaces the old iframe side menu (sidenav.html)
-// on pages that have the theme button; older pages keep sidenav.html.
+/* ---------- Side menus: ☰ drawer (left) + About drawer (right) ---------- */
+// ☰ opens the main drawer: the ads-free ribbon, quick actions (dark mode,
+// reader mode, Live on X, donate), Facebook and Fork / Blog. The ⓘ button in
+// the top-right corner opens the About TeaKadai drawer. Both replace the old
+// iframe side menu (sidenav.html) on pages that have the theme button;
+// older pages keep sidenav.html.
 // ROLLBACK SWITCH: set TK_UNIFIED_MENU = false to bring back the old side
 // menu and the separate dark-mode and reader buttons in the header.
 const TK_UNIFIED_MENU = true;
@@ -540,6 +541,47 @@ const TK_FACEBOOK_URL = 'https://www.facebook.com/gravitynull';
 const TK_APP_VERSION = 'v020127';
 
 const TK_X_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+const TK_LOGO = 'https://raw.githubusercontent.com/GravityNull/blog/refs/heads/master/assets/img/uploads/Gravitynull.png';
+
+// A slide-in drawer: backdrop, Esc, focus kept inside, focus back to its button
+function tkMakeDrawer(wrap, trigger) {
+  const panel = wrap.querySelector('.tk-menu__panel');
+  let closeTimer;
+  function open() {
+    clearTimeout(closeTimer);
+    wrap.hidden = false;
+    void wrap.offsetWidth; // start the slide-in from the closed position
+    wrap.classList.add('is-open');
+    document.documentElement.classList.add('tk-menu-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    panel.focus();
+  }
+  function close() {
+    if (wrap.hidden || !wrap.classList.contains('is-open')) return;
+    wrap.classList.remove('is-open');
+    if (!document.querySelector('.tk-menu.is-open')) document.documentElement.classList.remove('tk-menu-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    closeTimer = setTimeout(() => { wrap.hidden = true; }, 320);
+    trigger.focus();
+  }
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', wrap.id);
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) close();
+    else if (e.target.closest('a[href]')) setTimeout(close, 150);
+  });
+  document.addEventListener('keydown', e => {
+    if (!wrap.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...panel.querySelectorAll('button, a[href], summary')].filter(el => el.offsetParent !== null);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  return { open, close };
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!TK_UNIFIED_MENU) return;
@@ -555,11 +597,12 @@ document.addEventListener('DOMContentLoaded', () => {
       '<b class="tk-tile__title">' + o.title + '</b>' +
       '<small class="tk-tile__sub"' + (o.subId ? ' id="' + o.subId + '"' : '') + '>' + o.sub + '</small>' +
     '</' + o.tag + '>';
-  const about = (tone, title, body) =>
-    '<details class="tk-about" name="tk-about"><summary><span class="tk-about__dot" style="--tone:' + tone + '"></span>' +
-    '<span class="tk-about__title">' + title + '</span>' + mi('expand_more') + '</summary>' +
-    '<div class="tk-about__body">' + body + '</div></details>';
+  const card = (tone, icon, title, body) =>
+    '<section class="tk-acard"><div class="tk-acard__head"><span class="tk-tile__ico" style="--tone:' + tone + '">' + mi(icon) + '</span>' +
+    '<h3>' + title + '</h3></div><div class="tk-acard__body">' + body + '</div></section>';
+  const feature = (icon, text) => '<li>' + mi(icon) + '<span>' + text + '</span></li>';
 
+  /* ----- Left: the ☰ drawer ----- */
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   let tiles = tile({
     tag: 'button', id: 'tkSetDark', attrs: 'type="button" role="switch" aria-checked="' + dark + '"',
@@ -590,7 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '<div class="tk-menu__backdrop" data-close></div>' +
     '<aside class="tk-menu__panel" role="dialog" aria-modal="true" aria-labelledby="tkMenuTitle" tabindex="-1">' +
       '<header class="tk-menu__head">' +
-        '<img class="tk-menu__logo" src="https://raw.githubusercontent.com/GravityNull/blog/refs/heads/master/assets/img/uploads/Gravitynull.png" alt="" width="42" height="42">' +
+        '<img class="tk-menu__logo" src="' + TK_LOGO + '" alt="" width="42" height="42">' +
         '<span class="tk-menu__titles"><h2 id="tkMenuTitle">GravityNull Teakadai</h2><small>Tamil flash news · 100% ad-free</small></span>' +
         '<button type="button" class="tk-menu__close" data-close aria-label="Close menu">' + mi('close') + '</button>' +
       '</header>' +
@@ -602,20 +645,6 @@ document.addEventListener('DOMContentLoaded', () => {
           '<span class="tk-fb__text"><b>GravityNull on Facebook</b><small>Follow for cartoons and updates</small></span>' +
           '<span class="tk-fb__btn">Follow</span>' +
         '</a>' +
-        '<p class="tk-menu__label">About TeaKadai</p>' +
-        '<div class="tk-abouts">' +
-          about('#f44336', 'Flash News on the go',
-            '<p>GravityNull TeaKadai is a simple flash news web app, developed and maintained by <a href="https://fb.com/roobenk" target="_blank" rel="noopener">Rooban</a>.</p>' +
-            '<p>Using this app you can find the all over Tamil flash news happening in and around <b>Tamilnadu</b>.</p>') +
-          about('#35aee8', 'Powered by Google’s CSE API',
-            '<p>GravityNull fetches the flash news from the Google’s trusted Programmable Search Engine and official third-party API.</p>') +
-          about('#ffb300', '7th Year Edition · what’s new',
-            '<ul><li>Clutter-free navigation – experience all news in one single page</li><li>Brand new dark mode reader for a smoother experience</li>' +
-            '<li>One-click PWA installation – just 1MB</li><li>Simple and secure with Cloudflare’s fastest CDN</li><li>And we’re still 100% ad-free ☕</li></ul>') +
-          about('#26a69a', 'Open source',
-            '<p>We’re open: feel free to fork, customize and rebuild the way you love.</p>' +
-            '<p>All the build and code changes are backed up in this <a href="https://github.com/GravityNull/teakadai" target="_blank" rel="noopener">GitHub repository</a>.</p>') +
-        '</div>' +
       '</div>' +
       '<footer class="tk-menu__foot">' +
         '<div class="tk-menu__actions">' +
@@ -626,27 +655,82 @@ document.addEventListener('DOMContentLoaded', () => {
       '</footer>' +
     '</aside>';
   document.body.appendChild(wrap);
-  const panel = wrap.querySelector('.tk-menu__panel');
-  const body = wrap.querySelector('.tk-menu__body');
 
   // The ads-free ribbon moves into the top of the drawer, open by default
   const ribbon = document.querySelector('body > .ribbon');
   if (ribbon) {
-    body.prepend(ribbon);
+    wrap.querySelector('.tk-menu__body').prepend(ribbon);
     const acc = ribbon.querySelector('.accordion');
     const rp = ribbon.querySelector('.panel');
     if (acc && rp) { acc.setAttribute('aria-expanded', 'true'); rp.style.maxHeight = 'none'; }
     document.querySelectorAll('.content--ribbon').forEach(m => m.classList.remove('content--ribbon'));
   }
 
+  /* ----- Right: the About TeaKadai drawer ----- */
+  const aboutWrap = document.createElement('div');
+  aboutWrap.className = 'tk-menu tk-menu--right';
+  aboutWrap.id = 'tkAbout';
+  aboutWrap.hidden = true;
+  aboutWrap.innerHTML =
+    '<div class="tk-menu__backdrop" data-close></div>' +
+    '<aside class="tk-menu__panel" role="dialog" aria-modal="true" aria-labelledby="tkAboutTitle" tabindex="-1">' +
+      '<header class="tk-menu__head">' +
+        '<span class="tk-menu__badge">' + mi('info') + '</span>' +
+        '<span class="tk-menu__titles"><h2 id="tkAboutTitle">About TeaKadai</h2><small>Flash News on the go</small></span>' +
+        '<button type="button" class="tk-menu__close" data-close aria-label="Close About">' + mi('close') + '</button>' +
+      '</header>' +
+      '<div class="tk-menu__body">' +
+        '<div class="tk-ahero">' +
+          '<img src="' + TK_LOGO + '" alt="" width="64" height="64">' +
+          '<b>GravityNull TeaKadai</b>' +
+          '<span>A simple flash news web app, developed and maintained by <a href="https://fb.com/roobenk" target="_blank" rel="noopener">Rooban</a>.</span>' +
+        '</div>' +
+        card('#f44336', 'rocket_launch', 'Flash News on the go',
+          '<p>Using this app you can find the all over Tamil flash news happening in and around <b>Tamilnadu</b>.</p>') +
+        card('#35aee8', 'satellite_alt', 'Powered by Google’s CSE API',
+          '<p>GravityNull fetches the flash news from the Google’s trusted Programmable Search Engine and official third-party API.</p>') +
+        card('#ffb300', 'celebration', '7th Year Edition',
+          '<p>Thank you for being part of our journey!</p>' +
+          '<ul class="tk-features">' +
+            feature('explore', 'Clutter-free navigation – experience all news in one single page') +
+            feature('dark_mode', 'Brand new dark mode reader for a smoother experience') +
+            feature('install_mobile', 'One-click PWA installation – just 1MB') +
+            feature('shield', 'Simple and secure with Cloudflare’s fastest CDN') +
+          '</ul>' +
+          '<p class="tk-acard__note">And we’re still 100% ad-free ☕</p>') +
+        card('#26a69a', 'code', 'Open source',
+          '<p>We’re open: feel free to fork, customize and rebuild the way you love. All the build and code changes are backed up in our GitHub repository.</p>' +
+          '<a class="tk-acard__link" href="https://github.com/GravityNull/teakadai" target="_blank" rel="noopener">' + mi('open_in_new') + 'View on GitHub</a>') +
+      '</div>' +
+      '<footer class="tk-menu__foot"><small>GravityNull TeaKadai · ' + TK_APP_VERSION + '</small></footer>' +
+    '</aside>';
+  document.body.appendChild(aboutWrap);
+
+  // ⓘ button in the top-right corner of the header
+  const aboutBtn = document.createElement('button');
+  aboutBtn.id = 'abBtn';
+  aboutBtn.type = 'button';
+  aboutBtn.title = 'About TeaKadai';
+  aboutBtn.setAttribute('aria-label', 'About TeaKadai');
+  aboutBtn.innerHTML = mi('info_outline');
+  themeBtn.after(aboutBtn);
+
   // The old iframe side menu is no longer needed on this page
   const oldNav = document.getElementById('mySidenav');
   if (oldNav) oldNav.remove();
   document.body.classList.add('has-menu');
-  menuBtn.setAttribute('aria-haspopup', 'dialog');
-  menuBtn.setAttribute('aria-expanded', 'false');
-  menuBtn.setAttribute('aria-controls', 'tkMenu');
 
+  window.tkMenu = tkMakeDrawer(wrap, menuBtn);
+  const aboutDrawer = tkMakeDrawer(aboutWrap, aboutBtn);
+  aboutBtn.addEventListener('click', () => aboutDrawer.open());
+
+  // Quick-action switches
+  wrap.addEventListener('click', e => {
+    const t = e.target.closest('.tk-tile');
+    if (!t) return;
+    if (t.id === 'tkSetDark') toggleDarkMode(t.querySelector('.tk-switch'));
+    else if (t.id === 'tkSetReader') tkToggleReader();
+  });
   // Keep the tile captions in step with the switches
   const syncSubs = () => {
     const d = document.getElementById('tkSetDark');
@@ -657,43 +741,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (r && rs) rs.textContent = r.getAttribute('aria-checked') === 'true' ? 'On · ad-free articles' : 'Off';
   };
   new MutationObserver(syncSubs).observe(wrap, { subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
-
-  let closeTimer;
-  function open() {
-    clearTimeout(closeTimer);
-    wrap.hidden = false;
-    void wrap.offsetWidth; // start the slide-in from the closed position
-    wrap.classList.add('is-open');
-    document.documentElement.classList.add('tk-menu-open');
-    menuBtn.setAttribute('aria-expanded', 'true');
-    panel.focus();
-  }
-  function close() {
-    if (wrap.hidden || !wrap.classList.contains('is-open')) return;
-    wrap.classList.remove('is-open');
-    document.documentElement.classList.remove('tk-menu-open');
-    menuBtn.setAttribute('aria-expanded', 'false');
-    closeTimer = setTimeout(() => { wrap.hidden = true; }, 320);
-    menuBtn.focus();
-  }
-  window.tkMenu = { open, close };
-
-  wrap.addEventListener('click', e => {
-    if (e.target.closest('[data-close]')) { close(); return; }
-    const t = e.target.closest('.tk-tile, .tk-fb, .tk-pill');
-    if (!t) return;
-    if (t.id === 'tkSetDark') toggleDarkMode(t.querySelector('.tk-switch'));
-    else if (t.id === 'tkSetReader') tkToggleReader();
-    else if (t.tagName === 'A') setTimeout(close, 150);
-  });
-  document.addEventListener('keydown', e => {
-    if (wrap.hidden || e.key !== 'Tab') return;
-    // Keep keyboard focus inside the open drawer
-    const f = [...panel.querySelectorAll('button, a[href], summary')].filter(el => el.offsetParent !== null);
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
 });
 
 /* ---------- Rich result cards ---------- */

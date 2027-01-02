@@ -121,7 +121,7 @@ Every new feature has an off switch. They are all either one-line constants in [
 |---|---|---|---|
 | `TK_READER_ENDPOINT` | `script.js` | `''` (off) | Relay URL. **Empty = reader view and its header toggle are hidden; links open as before.** |
 | `TK_RICH_RESULTS` | `script.js` | `true` | `false` = Google's standard result cards. |
-| `TK_UNIFIED_MENU` | `script.js` | `true` | The ☰ button opens one drawer with the ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook, About and Fork / Blog. Used on the home and search pages; older pages keep `sidenav.html`. `false` = the old side menu and the separate dark-mode and reader buttons in the header come back. |
+| `TK_UNIFIED_MENU` | `script.js` | `true` | The ☰ button opens a drawer with the ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook and Fork / Blog; the ⓘ button (top right) opens the About TeaKadai drawer. Used on the home and search pages; older pages keep `sidenav.html`. `false` = the old side menu and the separate dark-mode and reader buttons in the header come back. |
 | `TK_X_LIST_URL` | `script.js` | the curated X list | Where the menu's **Live on X** tile links to. |
 | `TK_DONATE_URL` | `script.js` | `''` | Donation page. Empty shows the **Support us** tile as "Soon"; set a link to turn it on. |
 | `tk-reader-endpoint` | localStorage | unset | Turns reader view on **for this device only**, for testing before enabling it for everyone. |
