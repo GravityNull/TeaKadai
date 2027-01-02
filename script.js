@@ -892,8 +892,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Picking one clicks Google's own (hidden) tab, so search behaviour is
 // unchanged. Called on every results render; safe to repeat.
 // Sources left out of the dropdown (case-insensitive). X.COM is not linked to
-// any site in the Google search engine, so it shows the same results as All.
-const TK_SOURCE_HIDE = ['X.COM'];
+// any site in the Google search engine, so it shows the same results as All;
+// YouTurn returns no results.
+const TK_SOURCE_HIDE = ['X.COM', 'YouTurn'];
 // Under this many results from a chosen source, a hint suggests Tamil keywords
 const TK_SOURCE_FEW = 5;
 const TK_SOURCE_KEYWORDS = ['தமிழகம்', 'சென்னை', 'இன்று'];

@@ -124,7 +124,7 @@ Every new feature has an off switch. They are all either one-line constants in [
 | `TK_UNIFIED_MENU` | `script.js` | `true` | The ☰ button opens a drawer with the ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook and Fork / Blog; the ⓘ button (top right) opens the About TeaKadai drawer. Used on the home and search pages; older pages keep `sidenav.html`. `false` = the old side menu and the separate dark-mode and reader buttons in the header come back. |
 | `TK_X_LIST_URL` | `script.js` | the curated X list | Where the menu's **Live on X** tile links to. |
 | `TK_DONATE_URL` | `script.js` | `''` | Donation page. Empty shows the **Support us** tile as "Soon"; set a link to turn it on. |
-| `TK_SOURCE_HIDE` | `script.js` | `['X.COM']` | Sources left out of the source dropdown. X.COM is hidden because it isn't linked to any site in the Google search engine, so it shows the same results as All. |
+| `TK_SOURCE_HIDE` | `script.js` | `['X.COM', 'YouTurn']` | Sources left out of the source dropdown. X.COM isn't linked to any site in the Google search engine (same results as All); YouTurn returns no results. |
 | `TK_SOURCE_FEW` | `script.js` | `5` | Under this many results from a chosen source, a tip offers **All sources** and Tamil keywords (`TK_SOURCE_KEYWORDS`); a keyword keeps the source. |
 | `tk-reader-endpoint` | localStorage | unset | Turns reader view on **for this device only**, for testing before enabling it for everyone. |
 | `tk-reader` | localStorage | unset | `off` / `on`: the menu's reader mode switch stores the user's choice here. |
