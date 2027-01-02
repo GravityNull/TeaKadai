@@ -2029,3 +2029,16 @@ html.tk-settings-open, html.tk-settings-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tk-settings__panel, .tk-settings__backdrop, .tk-switch::after, #stBtn .material-icons { transition: none; }
 }
+
+/* Ribbon inside the settings panel: a card at the top instead of floating on the page */
+.tk-settings .ribbon {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: auto;
+  margin: 14px 0 2px;
+  z-index: auto;
+}
+.tk-settings .ribbon .accordion { min-height: 40px; font-size: 13px; }
+.tk-settings .ribbon .panel img { display: block; }

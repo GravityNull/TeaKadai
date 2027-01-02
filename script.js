@@ -342,6 +342,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); 
       const panel = this.nextElementSibling;
       if (!panel) return;
       if (panel.style.maxHeight) {
+        // Open by default ('none'): fix the height first so closing animates
+        if (panel.style.maxHeight === 'none') { panel.style.maxHeight = panel.scrollHeight + 'px'; void panel.offsetHeight; }
         panel.style.maxHeight = null;
         this.setAttribute('aria-expanded', 'false');
       } else {
@@ -584,6 +586,17 @@ document.addEventListener('DOMContentLoaded', () => {
       '<footer class="tk-settings__foot">☕ 100% ad-free · GravityNull TeaKadai</footer>' +
     '</aside>';
   document.body.appendChild(wrap);
+
+  // The "Live News · 100% Ads-free WebApp" ribbon moves from the page into
+  // the top of the panel, open by default (it can still be collapsed)
+  const ribbon = document.querySelector('body > .ribbon');
+  if (ribbon) {
+    wrap.querySelector('.tk-settings__body').prepend(ribbon);
+    const acc = ribbon.querySelector('.accordion');
+    const rp = ribbon.querySelector('.panel');
+    if (acc && rp) { acc.setAttribute('aria-expanded', 'true'); rp.style.maxHeight = 'none'; }
+    document.querySelectorAll('.content--ribbon').forEach(m => m.classList.remove('content--ribbon'));
+  }
 
   // Gear button takes the dark-mode button's place in the header
   const gear = document.createElement('button');
