@@ -41,6 +41,9 @@ function applyTheme(dark) {
     btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   }
   if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
+  // Switch in the settings panel (when it exists)
+  const sw = document.getElementById('tkSetDark');
+  if (sw) sw.setAttribute('aria-checked', String(dark));
   // Browser / status-bar colour follows the header
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta && document.head) {
@@ -51,13 +54,15 @@ function applyTheme(dark) {
   if (meta) meta.setAttribute('content', dark ? '#5c0f12' : '#d32f2f');
 }
 
-function toggleDarkMode(e) {
+// origin (optional): the element that was clicked; the circular reveal starts there
+function toggleDarkMode(origin) {
   const next = document.documentElement.getAttribute('data-theme') !== 'dark';
   try { localStorage.setItem(DARK_KEY, next ? 'dark' : 'light'); } catch (_) {}
 
   const icon = document.getElementById('darkModeIcon');
-  const btn  = icon && icon.closest('button');
-  if (btn) { btn.classList.remove('tk-spin'); void btn.offsetWidth; btn.classList.add('tk-spin'); }
+  const headerBtn = icon && icon.closest('button');
+  const btn = (origin && origin.nodeType === 1) ? origin : headerBtn;
+  if (btn && btn === headerBtn) { btn.classList.remove('tk-spin'); void btn.offsetWidth; btn.classList.add('tk-spin'); }
 
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { applyTheme(next); return; }
@@ -471,32 +476,167 @@ function tkToast(msg) {
 function tkSyncReaderToggle() {
   const on = tkReaderOn();
   document.documentElement.classList.toggle('tk-reader-on', on);
+  const sw = document.getElementById('tkSetReader');
+  if (sw) sw.setAttribute('aria-checked', String(on));
   const btn = document.getElementById('rvBtn');
   if (!btn) return;
   btn.setAttribute('aria-pressed', String(on));
   btn.title = on ? 'Reader view is on: news opens ad-free here' : 'Reader view is off: news opens on the publisher’s site';
 }
 
+// A relay is set up (site-wide switch or a per-device override)
+function tkReaderConfigured() {
+  try { return !!(localStorage.getItem('tk-reader-endpoint') || TK_READER_ENDPOINT); } catch (e) { return !!TK_READER_ENDPOINT; }
+}
+
+function tkToggleReader() {
+  const turnOn = !tkReaderOn();
+  try { localStorage.setItem('tk-reader', turnOn ? 'on' : 'off'); } catch (e) {}
+  tkSyncReaderToggle();
+  tkToast(turnOn ? 'Reader view on · news opens ad-free in TeaKadai' : 'Reader view off · news opens on the publisher’s site');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const themeBtn = document.getElementById('darkModeIcon') && document.getElementById('darkModeIcon').closest('button');
-  let configured = false;
-  try { configured = !!(localStorage.getItem('tk-reader-endpoint') || TK_READER_ENDPOINT); } catch (e) { configured = !!TK_READER_ENDPOINT; }
-  if (themeBtn && configured) {
+  // With the settings menu on, reader view is switched from there instead
+  if (themeBtn && tkReaderConfigured() && !TK_SETTINGS_MENU) {
     const btn = document.createElement('button');
     btn.id = 'rvBtn';
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Reader view');
     btn.innerHTML = '<i class="material-icons" aria-hidden="true">chrome_reader_mode</i>';
-    btn.addEventListener('click', () => {
-      const turnOn = !tkReaderOn();
-      try { localStorage.setItem('tk-reader', turnOn ? 'on' : 'off'); } catch (e) {}
-      tkSyncReaderToggle();
-      tkToast(turnOn ? 'Reader view on · news opens ad-free in TeaKadai' : 'Reader view off · news opens on the publisher’s site');
-    });
+    btn.addEventListener('click', tkToggleReader);
     themeBtn.before(btn);
     document.body.classList.add('has-reader-toggle');
   }
   tkSyncReaderToggle();
+});
+
+/* ---------- Settings menu (gear in the header) ---------- */
+// ROLLBACK SWITCH: set TK_SETTINGS_MENU = false to bring back the separate
+// dark-mode and reader-view buttons in the header exactly as before.
+const TK_SETTINGS_MENU = true;
+// "Live on X": the curated news list
+const TK_X_LIST_URL = 'https://x.com/i/lists/999254832232857600';
+// Donation page. Empty shows the row as "Coming soon"; paste the link here to turn it on.
+const TK_DONATE_URL = '';
+
+const TK_X_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+
+function tkSettingsRow(o) {
+  // o: { tag, id, cls, attrs, icon (html), tone, title, sub, end (html) }
+  return '<' + o.tag + ' class="tk-set-row ' + (o.cls || '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + ' ' + (o.attrs || '') + '>' +
+    '<span class="tk-set-ico" style="--tone:' + o.tone + '">' + o.icon + '</span>' +
+    '<span class="tk-set-text"><b>' + o.title + '</b><small>' + o.sub + '</small></span>' +
+    '<span class="tk-set-end">' + o.end + '</span>' +
+    '</' + o.tag + '>';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!TK_SETTINGS_MENU) return;
+  const themeBtn = document.getElementById('darkModeIcon') && document.getElementById('darkModeIcon').closest('button');
+  if (!themeBtn) return; // legacy pages have no theme button: leave them alone
+
+  const mi = name => '<i class="material-icons" aria-hidden="true">' + name + '</i>';
+  const sw = '<span class="tk-switch" aria-hidden="true"></span>';
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+  let rows = tkSettingsRow({
+    tag: 'button', id: 'tkSetDark', attrs: 'type="button" role="switch" aria-checked="' + dark + '"',
+    icon: mi('dark_mode'), tone: '#5c6bc0', title: 'Dark mode', sub: 'Easier on the eyes at night', end: sw
+  });
+  if (tkReaderConfigured()) {
+    rows += tkSettingsRow({
+      tag: 'button', id: 'tkSetReader', attrs: 'type="button" role="switch" aria-checked="' + tkReaderOn() + '"',
+      icon: mi('chrome_reader_mode'), tone: '#00897b', title: 'Reader mode', sub: 'Open news ad-free inside TeaKadai', end: sw
+    });
+  }
+  let links = tkSettingsRow({
+    tag: 'a', attrs: 'href="' + TK_X_LIST_URL + '" target="_blank" rel="noopener"',
+    icon: TK_X_SVG, tone: '#0f1419', title: 'Live on X', sub: 'Breaking news from our curated X list', end: mi('open_in_new')
+  });
+  links += TK_DONATE_URL
+    ? tkSettingsRow({
+        tag: 'a', attrs: 'href="' + TK_DONATE_URL + '" target="_blank" rel="noopener"',
+        icon: mi('volunteer_activism'), tone: '#e91e63', title: 'Support TeaKadai', sub: 'Help keep it 100% ad-free', end: mi('open_in_new')
+      })
+    : tkSettingsRow({
+        tag: 'div', cls: 'is-disabled', attrs: 'aria-disabled="true"',
+        icon: mi('volunteer_activism'), tone: '#e91e63', title: 'Support TeaKadai', sub: 'Donations open soon', end: '<span class="tk-set-soon">Soon</span>'
+      });
+
+  const wrap = document.createElement('div');
+  wrap.className = 'tk-settings';
+  wrap.id = 'tkSettings';
+  wrap.hidden = true;
+  wrap.innerHTML =
+    '<div class="tk-settings__backdrop" data-close></div>' +
+    '<aside class="tk-settings__panel" role="dialog" aria-modal="true" aria-labelledby="tkSettingsTitle" tabindex="-1">' +
+      '<header class="tk-settings__head">' +
+        '<span class="tk-settings__badge">' + mi('settings') + '</span>' +
+        '<span class="tk-settings__titles"><h2 id="tkSettingsTitle">Settings</h2><small>Make TeaKadai yours</small></span>' +
+        '<button type="button" class="tk-settings__close" data-close aria-label="Close settings">' + mi('close') + '</button>' +
+      '</header>' +
+      '<div class="tk-settings__body">' +
+        '<p class="tk-set-label">Reading</p><div class="tk-set-group">' + rows + '</div>' +
+        '<p class="tk-set-label">Follow &amp; support</p><div class="tk-set-group">' + links + '</div>' +
+      '</div>' +
+      '<footer class="tk-settings__foot">☕ 100% ad-free · GravityNull TeaKadai</footer>' +
+    '</aside>';
+  document.body.appendChild(wrap);
+
+  // Gear button takes the dark-mode button's place in the header
+  const gear = document.createElement('button');
+  gear.id = 'stBtn';
+  gear.type = 'button';
+  gear.title = 'Settings';
+  gear.setAttribute('aria-label', 'Settings');
+  gear.setAttribute('aria-haspopup', 'dialog');
+  gear.setAttribute('aria-expanded', 'false');
+  gear.setAttribute('aria-controls', 'tkSettings');
+  gear.innerHTML = mi('settings');
+  themeBtn.after(gear);
+  document.body.classList.add('has-settings');
+
+  const panel = wrap.querySelector('.tk-settings__panel');
+  let closeTimer;
+  function open() {
+    clearTimeout(closeTimer);
+    wrap.hidden = false;
+    void wrap.offsetWidth; // start the slide-in from the closed position
+    wrap.classList.add('is-open');
+    document.documentElement.classList.add('tk-settings-open');
+    gear.setAttribute('aria-expanded', 'true');
+    panel.focus();
+  }
+  function close() {
+    if (wrap.hidden) return;
+    wrap.classList.remove('is-open');
+    document.documentElement.classList.remove('tk-settings-open');
+    gear.setAttribute('aria-expanded', 'false');
+    closeTimer = setTimeout(() => { wrap.hidden = true; }, 320);
+    gear.focus();
+  }
+
+  gear.addEventListener('click', () => (wrap.hidden ? open() : close()));
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { close(); return; }
+    const row = e.target.closest('.tk-set-row');
+    if (!row) return;
+    if (row.id === 'tkSetDark') toggleDarkMode(row.querySelector('.tk-switch'));
+    else if (row.id === 'tkSetReader') tkToggleReader();
+    else if (row.tagName === 'A') setTimeout(close, 150);
+  });
+  document.addEventListener('keydown', e => {
+    if (wrap.hidden) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    // Keep keyboard focus inside the open panel
+    const f = panel.querySelectorAll('button, a[href]');
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 });
 
 /* ---------- Rich result cards ---------- */
