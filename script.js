@@ -777,6 +777,7 @@ function tkRelTime(iso) {
 
 function tkEnrichResults(resultElts) {
   try { tkSyncSourcePicker(); } catch (e) { /* keep Google's source tabs */ }
+  try { tkRepickSource(); } catch (e) { /* stay on All results */ }
   if (!TK_RICH_RESULTS) return;
   const data = window.tkCseResults || [];
   (resultElts || []).forEach((card, i) => {
@@ -890,6 +891,13 @@ document.addEventListener('DOMContentLoaded', () => {
 // custom dropdown (button + popover list, with an initial badge per source).
 // Picking one clicks Google's own (hidden) tab, so search behaviour is
 // unchanged. Called on every results render; safe to repeat.
+// Sources left out of the dropdown (case-insensitive). X.COM is not linked to
+// any site in the Google search engine, so it shows the same results as All.
+const TK_SOURCE_HIDE = ['X.COM'];
+// Under this many results from a chosen source, a hint suggests Tamil keywords
+const TK_SOURCE_FEW = 5;
+const TK_SOURCE_KEYWORDS = ['தமிழகம்', 'சென்னை', 'இன்று'];
+
 const TK_SRC_TONES = ['#e53935', '#8e24aa', '#3949ab', '#039be5', '#00897b', '#7cb342', '#fb8c00', '#6d4c41', '#d81b60', '#5e35b1'];
 function tkSourceTone(name) {
   let h = 0;
@@ -923,7 +931,8 @@ function tkSyncSourcePicker() {
   if (all.nextElementSibling !== wrap) all.after(wrap);
 
   const list = wrap.querySelector('.tk-source__list');
-  const names = sources.map(label);
+  const hide = TK_SOURCE_HIDE.map(n => n.toLowerCase());
+  const names = sources.map(label).filter(n => !hide.includes(n.toLowerCase()));
   if (list.dataset.names !== names.join('|')) {
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const item = (value, name, badge, tone) =>
@@ -954,6 +963,88 @@ function tkSyncSourcePicker() {
     const sel = String(o.dataset.value === chosen);
     if (o.getAttribute('aria-selected') !== sel) o.setAttribute('aria-selected', sel);
   });
+  tkSyncSourceHint(area, chosen);
+}
+
+// A hint keyword was tapped: Google resets to All results for every new
+// search, so once those results have rendered, pick the same source again
+// (once, within a few seconds, with Google's tab looked up fresh).
+function tkRepickSource() {
+  const pending = window.tkPendingSource;
+  if (!pending) return;
+  if (Date.now() - pending.at > 10000) { window.tkPendingSource = null; return; }
+  const area = document.querySelector('.gsc-control-cse .gsc-refinementsArea');
+  const active = area && area.querySelector('.gsc-refinementhActive');
+  const headers = area ? Array.from(area.querySelectorAll('.gsc-refinementHeader')) : [];
+  if (!active || active !== headers[0]) return;     // not on All results (yet)
+  window.tkPendingSource = null;
+  setTimeout(() => {
+    const fresh = Array.from(document.querySelectorAll('.gsc-control-cse .gsc-refinementHeader'))
+      .find(h => h.textContent.trim() === pending.name);
+    if (fresh) fresh.click();
+  }, 150);
+}
+
+// "Only 3 results from Vikatan for “tamilnadu”" + [All sources] and one-tap
+// keywords (the keyword keeps the source). Some sources are thin in Google's
+// index, and Tamil sites rarely use English words. Shown once results are in.
+function tkSyncSourceHint(area, chosen) {
+  let hint = document.querySelector('.tk-src-hint');
+  const box = document.querySelector('.gsc-control-cse .gsc-tabdActive');
+  let count = -1;                                    // -1: still loading
+  if (chosen && box) {
+    const none = box.querySelector('.gs-no-results-result');
+    const cards = box.querySelectorAll('.gsc-webResult.gsc-result').length;
+    if (none) count = 0;
+    else if (cards) count = cards;
+  }
+  const query = currentQuery();
+  const show = chosen && count >= 0 && count < TK_SOURCE_FEW;
+  const key = show ? chosen + '|' + count + '|' + query : '';
+  if (!show) { if (hint) hint.remove(); return; }
+  if (hint && hint.dataset.key === key && hint.previousElementSibling === area) return;
+
+  if (!hint) { hint = document.createElement('div'); hint.className = 'tk-src-hint'; hint.setAttribute('role', 'status'); }
+  hint.dataset.key = key;
+  hint.textContent = '';
+  const icon = document.createElement('i');
+  icon.className = 'material-icons';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = 'lightbulb';
+  const text = document.createElement('p');
+  const b = document.createElement('b');
+  b.textContent = chosen;
+  text.append(count === 0 ? 'No results from ' : 'Only ' + count + (count === 1 ? ' result' : ' results') + ' from ', b,
+    query ? ' for “' + query + '”. ' : '. ', 'Try all sources, or another word:');
+  const chips = document.createElement('div');
+  chips.className = 'tk-src-hint__chips';
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = 'is-primary';
+  allBtn.textContent = 'All sources';
+  allBtn.addEventListener('click', () => {
+    const first = area.querySelector('.gsc-refinementHeader');
+    if (first) first.click();
+  });
+  chips.appendChild(allBtn);
+  TK_SOURCE_KEYWORDS.filter(k => k !== query).forEach(k => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '#' + k;
+    btn.addEventListener('click', () => {
+      window.tkPendingSource = { name: chosen, at: Date.now() };
+      // Same as typing the word in the search box; the hash route is the fallback
+      let el = null;
+      try { const all = google.search.cse.element.getAllElements(); el = all[Object.keys(all)[0]]; } catch (e) {}
+      if (el && el.execute) el.execute(k);
+      else location.hash = '#gsc.tab=0&gsc.q=' + encodeURIComponent(k + ' ') + '&gsc.sort=date';
+    });
+    chips.appendChild(btn);
+  });
+  const body = document.createElement('div');
+  body.append(text, chips);
+  hint.append(icon, body);
+  if (hint.previousElementSibling !== area) area.after(hint);
 }
 
 function tkBuildSourcePicker(area, label) {

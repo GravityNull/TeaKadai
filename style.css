@@ -1853,6 +1853,41 @@ body:has(.power.is-open) .tk-dock .a2a_floating_style { opacity: 1; pointer-even
 .tk-source__opt[aria-selected="true"] .tk-source__tick { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .tk-source__pop, .tk-source__chev { transition: none; } }
 
+/* Few results from the chosen source: tip + one-tap Tamil keywords */
+.tk-src-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 2px 0 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-warning-d) 40%, var(--border));
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  animation: tkCardIn .3s var(--ease) backwards;
+}
+.tk-src-hint > .material-icons { flex: none; font-size: 20px; color: var(--color-warning-d); }
+.tk-src-hint p { margin: 0; }
+.tk-src-hint__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tk-src-hint__chips button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 12.5px/1.2 var(--font-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition), transform var(--transition);
+}
+.tk-src-hint__chips button:hover { border-color: var(--color-warning-d); }
+.tk-src-hint__chips button:active { transform: scale(.96); }
+.tk-src-hint__chips button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.tk-src-hint__chips button.is-primary { border-color: transparent; background: var(--brand-grad); color: #fff; box-shadow: var(--shadow-brand); }
+
 /* ==========================================================================
    Google CSE mobile layout fixes
    On phones Google serves a different layout: a white scroll fade on the
