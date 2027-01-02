@@ -136,7 +136,9 @@ Every new feature has an off switch. They are all either one-line constants in [
 | **Web app** | Push to `main`; the host serves the repo as static files at `news.gravitynull.in` (see `CNAME`). |
 | **Reader relay** | `cd worker && npx wrangler deploy` (needs a Cloudflare account, free plan is fine). Step-by-step: [docs/READER-VIEW.md](docs/READER-VIEW.md#-deploying-the-relay). |
 
-The service worker is network-first, so visitors pick up new `style.css` / `script.js` on their next online visit.
+**Before pushing a change to `style.css` or `script.js`, run `node tools/bump-assets.js`** and commit the result. Cloudflare caches those two files for about 10 minutes, so without it the live site can show the new page with the old stylesheet or script. The tool stamps every page's link with a fresh `?v=<timestamp>`, which is a URL no cache has stored yet.
+
+The service worker is network-first, so visitors pick up the new files on their next online visit.
 
 ---
 
