@@ -778,6 +778,8 @@ function tkRelTime(iso) {
 function tkEnrichResults(resultElts) {
   try { tkSyncSourcePicker(); } catch (e) { /* keep Google's source tabs */ }
   try { tkRepickSource(); } catch (e) { /* stay on All results */ }
+  try { tkSyncLoadMore(); } catch (e) { /* Google page numbers stay */ }
+  try { tkTabRefreshed(); } catch (e) {}
   if (!TK_RICH_RESULTS) return;
   const data = window.tkCseResults || [];
   (resultElts || []).forEach((card, i) => {
@@ -1145,4 +1147,159 @@ function tkBuildSourcePicker(area, label) {
     if (next) { e.preventDefault(); next.focus({ preventScroll: false }); }
   });
   return wrap;
+}
+
+/* ---------- Load more: one button in place of Google's 1 2 3… page numbers ---------- */
+// Off switch: false brings Google's page numbers back.
+const TK_LOAD_MORE = true;
+// Earlier pages' cards stay on screen in a holder (.tk-more-prev) that is put
+// back at the top of the results each time Google renders the next page.
+const tkMore = { key: '', held: null, busy: false, timer: 0, y: 0 };
+
+function tkMoreKey() {
+  const active = document.querySelector('.gsc-control-cse .gsc-refinementhActive');
+  return currentQuery() + '|' + (active ? active.textContent.trim() : '');
+}
+
+// Active results box, its card area, the page number (null: unknown) and
+// Google's next-page link: numbered pages on desktop, a "Next" link on phones
+function tkMoreState() {
+  const box = document.querySelector('.gsc-control-cse .gsc-tabdActive');
+  const area = box && (box.querySelector('.gsc-expansionArea') || box);
+  const cur = box && box.querySelector('.gsc-cursor-current-page');
+  let next = cur && cur.nextElementSibling;
+  while (next && !next.classList.contains('gsc-cursor-page')) next = next.nextElementSibling;
+  if (!next && box) next = box.querySelector('.gsc-cursor-box .gsc-cursor-next-page');
+  if (!next && box) {                              // later pages: only the arrow is left
+    const arrow = box.querySelector('.gsc-cursor-box .gsc-cursor-container-next');
+    if (arrow && arrow.firstElementChild) next = arrow;
+  }
+  const m = /[#&]gsc\.page=(\d+)/.exec(location.hash);
+  const page = m ? parseInt(m[1], 10) : cur ? parseInt(cur.textContent, 10) || 1 : null;
+  return { box, area, page, next };
+}
+
+function tkMoreButton() {
+  let wrap = document.querySelector('.tk-more');
+  if (wrap) return wrap;
+  const cse = document.querySelector('.gsc-control-cse');
+  if (!cse) return null;
+  wrap = document.createElement('div');
+  wrap.className = 'tk-more';
+  wrap.hidden = true;
+  wrap.innerHTML =
+    '<button type="button" class="tk-more__btn">' +
+      '<i class="material-icons" aria-hidden="true">expand_more</i><span>Load more news</span>' +
+    '</button>';
+  wrap.querySelector('button').addEventListener('click', tkLoadMore);
+  cse.after(wrap);
+  return wrap;
+}
+
+function tkSetMoreButton(wrap, mode) {
+  const btn = wrap.querySelector('button');
+  const icon = btn.querySelector('.material-icons');
+  const label = btn.querySelector('span');
+  btn.classList.toggle('is-busy', mode === 'busy');
+  btn.classList.toggle('is-done', mode === 'done');
+  btn.disabled = mode !== 'more';
+  btn.setAttribute('aria-busy', mode === 'busy' ? 'true' : 'false');
+  icon.textContent = mode === 'busy' ? 'autorenew' : mode === 'done' ? 'done_all' : 'expand_more';
+  label.textContent = mode === 'busy' ? 'Loading…' : mode === 'done' ? 'You’re all caught up' : 'Load more news';
+}
+
+// Runs after every render (see tkEnrichResults)
+function tkSyncLoadMore() {
+  if (!TK_LOAD_MORE) return;
+  const wrap = tkMoreButton();
+  if (!wrap) return;
+  document.documentElement.classList.add('tk-has-loadmore');
+  const { box, area, page, next } = tkMoreState();
+  const key = tkMoreKey();
+  const wasBusy = tkMore.busy;
+  // A new search, source or refresh starts again at page 1
+  if (key !== tkMore.key || (page !== null ? page <= 1 : !wasBusy)) tkMore.held = null;
+  tkMore.key = key;
+  tkMore.busy = false;
+  clearTimeout(tkMore.timer);
+
+  if (tkMore.held && area && area.firstChild !== tkMore.held) area.insertBefore(tkMore.held, area.firstChild);
+
+  const hasCards = !!(box && box.querySelector('.gsc-webResult.gsc-result') && !box.querySelector('.gs-no-results-result'));
+  wrap.hidden = !hasCards || (!next && !tkMore.held);
+  tkSetMoreButton(wrap, next ? 'more' : 'done');
+
+  // Bring the first new card into view (Google jumps to the top when it pages)
+  if (wasBusy && tkMore.held && area) {
+    const first = Array.from(area.querySelectorAll('.gsc-webResult.gsc-result')).find(c => !tkMore.held.contains(c));
+    window.scrollTo(0, tkMore.y);
+    if (first) {
+      requestAnimationFrame(() => {
+        const top = first.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    }
+  }
+}
+
+function tkLoadMore() {
+  const { area, next } = tkMoreState();
+  const wrap = document.querySelector('.tk-more');
+  if (!next || !area || tkMore.busy) return;
+  let held = tkMore.held;
+  if (!held) { held = document.createElement('div'); held.className = 'tk-more-prev'; }
+  if (area.firstChild !== held) area.insertBefore(held, area.firstChild);
+  // Move this page's cards into the holder: they stay where they are on screen
+  Array.from(area.querySelectorAll('.gsc-webResult.gsc-result'))
+    .filter(c => !held.contains(c))
+    .forEach(c => held.appendChild(c));
+  tkMore.held = held;
+  tkMore.key = tkMoreKey();
+  tkMore.busy = true;
+  tkMore.y = window.scrollY;
+  if (wrap) tkSetMoreButton(wrap, 'busy');
+  // If Google never answers, let the user try again
+  tkMore.timer = setTimeout(() => {
+    tkMore.busy = false;
+    if (wrap) tkSetMoreButton(wrap, tkMoreState().next ? 'more' : 'done');
+  }, 10000);
+  next.click();
+}
+
+/* ---------- Bottom tabs: tap the open tab again to go up, then to refresh ---------- */
+// Off switch: false makes the open tab do what it did before (scroll up only).
+const TK_TAB_REFRESH = true;
+
+document.addEventListener('click', e => {
+  if (!TK_TAB_REFRESH) return;
+  const tab = e.target.closest && e.target.closest('.header .tablink[data-q]');
+  if (!tab || !tab.classList.contains('active')) return;
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // new tab/window
+  e.preventDefault();
+  // Scrolled down: the tab's own topFunction() takes the page back up
+  if ((window.scrollY || document.documentElement.scrollTop) > 200) return;
+  tkRefreshTab(tab);
+});
+
+function tkRefreshTab(tab) {
+  let el = null;
+  try { const all = google.search.cse.element.getAllElements(); el = all[Object.keys(all)[0]]; } catch (e) {}
+  if (!el || !el.execute || tab.classList.contains('is-refreshing')) return;
+  tkMore.held = null;
+  const icon = tab.querySelector('.material-icons');
+  if (icon) { tab.dataset.icon = icon.textContent; icon.textContent = 'refresh'; }
+  tab.classList.add('is-refreshing');
+  tab.setAttribute('aria-busy', 'true');
+  tkMore.refreshTimer = setTimeout(tkTabRefreshed, 10000);
+  el.execute(tab.dataset.q + ' ');
+}
+
+function tkTabRefreshed() {
+  clearTimeout(tkMore.refreshTimer);
+  document.querySelectorAll('.tablink.is-refreshing').forEach(tab => {
+    tab.classList.remove('is-refreshing');
+    tab.removeAttribute('aria-busy');
+    const icon = tab.querySelector('.material-icons');
+    if (icon && tab.dataset.icon) icon.textContent = tab.dataset.icon;
+  });
 }

@@ -126,6 +126,8 @@ Every new feature has an off switch. They are all either one-line constants in [
 | `TK_DONATE_URL` | `script.js` | `''` | Donation page. Empty shows the **Support us** tile as "Soon"; set a link to turn it on. |
 | `TK_SOURCE_HIDE` | `script.js` | `['X.COM', 'YouTurn', 'Malaimurasu']` | Sources left out of the source dropdown. X.COM isn't linked to any site in the Google search engine (same results as All); YouTurn and Malaimurasu return no results. |
 | `TK_SOURCE_FEW` | `script.js` | `5` | Under this many results from a chosen source, a tip offers **All sources** and Tamil keywords (`TK_SOURCE_KEYWORDS`); a keyword keeps the source. |
+| `TK_LOAD_MORE` | `script.js` | `true` | A **Load more news** button under the results in place of Google's page numbers; earlier pages stay on screen. `false` brings the page numbers back. |
+| `TK_TAB_REFRESH` | `script.js` | `true` | Tapping the open bottom tab scrolls to the top; tapping it again at the top reruns that search (the icon spins until new results are in). `false`: scroll to top only. |
 | `tk-reader-endpoint` | localStorage | unset | Turns reader view on **for this device only**, for testing before enabling it for everyone. |
 | `tk-reader` | localStorage | unset | `off` / `on`: the menu's reader mode switch stores the user's choice here. |
 | `tk-reader-size` | localStorage | `1` | Reader text size step (0–4). |

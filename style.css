@@ -2259,3 +2259,47 @@ html.tk-menu-open .a2a_floating_style { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .tk-menu__panel, .tk-menu__backdrop, .tk-switch::after { transition: none; }
 }
+
+/* ==========================================================================
+   Load more (replaces Google's 1 2 3… pages) + tab refresh
+   html.tk-has-loadmore is set by script.js, so without it (TK_LOAD_MORE off
+   or the script failing) Google's page numbers show as before.
+   ========================================================================== */
+html.tk-has-loadmore .gsc-control-cse .gsc-cursor-box { display: none !important; }
+.tk-more-prev { display: contents; }
+.tk-more { display: flex; justify-content: center; margin: 14px 0 10px; }
+.tk-more[hidden] { display: none; }
+.tk-more__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 22px 8px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--brand-grad);
+  color: #fff;
+  font: 600 14.5px/1.2 var(--font-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-brand);
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+}
+.tk-more__btn .material-icons { font-size: 22px; }
+.tk-more__btn:hover { transform: translateY(-1px); }
+.tk-more__btn:active { transform: scale(.97); }
+.tk-more__btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.tk-more__btn:disabled { cursor: default; transform: none; }
+.tk-more__btn.is-busy { opacity: .85; }
+.tk-more__btn.is-busy .material-icons,
+.tablink.is-refreshing .material-icons { animation: tkSpin .8s linear infinite; }
+.tk-more__btn.is-done {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+@keyframes tkSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tk-more__btn.is-busy .material-icons,
+  .tablink.is-refreshing .material-icons { animation-duration: 2.4s; }
+}

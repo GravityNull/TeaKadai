@@ -111,6 +111,8 @@ The inline `<head>` script does three things before anything renders:
 | Skeleton | `tkShowSkeleton`, `tkHideSkeleton` | With a 10 s safety timeout. |
 | Rich cards | `tkEnrichResults`, `tkEnrichCard` | See [§5](#5-flow-rich-result-cards). |
 | Source dropdown | `tkSyncSourcePicker` | Keeps Google's first tab (All results) and hides the rest behind a custom dropdown (`tkBuildSourcePicker`: a pill button and a popover `listbox` with initial badges, keyboard support, fixed-positioned so nothing clips it); choosing an option clicks Google's own hidden tab. A `MutationObserver` re-syncs when Google swaps tabs or resets their classes; the sync only writes when something differs, so it never loops. |
+| Load more | `tkSyncLoadMore`, `tkLoadMore` | Hides Google's pager (`html.tk-has-loadmore`) and shows one button after `.gsc-control-cse`. A tap moves the current cards into a holder (`.tk-more-prev`, `display: contents`) and clicks Google's next page: a numbered page on desktop, **Next** or the next arrow on phones. After each render the holder goes back to the top of the results; a new query, source or page 1 clears it. |
+| Tab refresh | document click handler, `tkRefreshTab` | The open bottom tab: scrolled down → back to top; at the top → `execute()` the tab's query again. |
 | Reader hooks | `tkReaderEndpoint`, `tkLoadReader`, click interceptor | See [§6](#6-flow-reader-view). |
 | Reader toggle | `tkSyncReaderToggle`, `tkToast` | Header switch + confirmation toast. |
 
