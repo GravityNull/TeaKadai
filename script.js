@@ -362,7 +362,13 @@ function updateClock() {
 
   ['clockbox', 'clockDisplay'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.textContent = text;
+    if (!el) return;
+    if (el.closest('.tk-dock')) {
+      // Compact two-line form inside the bottom dock: time over date
+      el.innerHTML = '<b>' + h + ':' + m + ':' + s + ' ' + ampm + '</b><span>' + MONTHS[d.getMonth()] + ' ' + d.getDate() + '</span>';
+    } else {
+      el.textContent = text;
+    }
   });
 }
 
@@ -610,3 +616,25 @@ function tkEnrichCard(card, r) {
   inner.insertBefore(row, inner.firstChild);
   card.classList.add('tk-rich-card');
 }
+
+/* ---------- Bottom dock: [share] [topic pills] [+] [live time] ---------- */
+// Main page only (the one with the live clock). Gathers the share button,
+// topic bar, its + button and the clock into one row above the tab bar.
+// Runs after the topic-bar code above has created the + button.
+document.addEventListener('DOMContentLoaded', () => {
+  const clock = document.getElementById('clockDisplay');
+  const bar = document.querySelector('nav.power');
+  if (!clock || !bar || document.querySelector('.tk-dock')) return;
+  const share = document.querySelector('.a2a_kit.a2a_floating_style');
+  const toggle = document.querySelector('.tk-tags-toggle');
+
+  const dock = document.createElement('div');
+  dock.className = 'tk-dock';
+  bar.before(dock);
+  if (share) { share.removeAttribute('style'); dock.appendChild(share); }
+  dock.appendChild(bar);                  // absolutely placed in the gap (see style.css)
+  if (toggle) dock.appendChild(toggle);   // must stay right after the bar (CSS uses "+")
+  dock.appendChild(clock);
+  updateClock();
+  window.dispatchEvent(new Event('resize'));   // re-measure whether the pills overflow
+});

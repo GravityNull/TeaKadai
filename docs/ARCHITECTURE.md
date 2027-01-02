@@ -89,7 +89,7 @@ flowchart TB
 | Ribbon | `.ribbon` accordion | "Live News ☕ 100% Ads‑free WebApp". |
 | Search | `<div class="gcse-search">` | Google renders the search box, source filters and results here. |
 | Skeleton | `#tkSkeleton` | Placeholder cards until the first results arrive. |
-| Topic bar | `<nav class="power">` + `.tk-tags-toggle` | Floating pill bar with 15 topics; the **+** button expands it into a panel (and becomes **×**). |
+| Bottom dock | `.tk-dock`, built by `script.js` from the share widget, `<nav class="power">`, `.tk-tags-toggle` and `#clockDisplay` | One row: **[share] [topic pills] [+] [live time]**. The pill bar is absolutely placed in the gap between the buttons, and the **+** opens it as a panel above the whole row (the button becomes **×**). The clock shows time over date. Main page only. |
 | Bottom tabs | `<nav class="header">` | Tamil · Tech · Cinema · World · Market. |
 | Side menu | `#mySidenav` → `<iframe src="/sidenav.html">` | An iframe, not `<embed>`, so it works in every browser and in the VS Code preview. |
 
@@ -105,7 +105,7 @@ The inline `<head>` script does three things before anything renders:
 |---|---|---|
 | Theme | `applyTheme`, `toggleDarkMode` | Circular View-Transition reveal; syncs tabs and the side menu via the `storage` event. |
 | Navigation | `openNav`, `closeNav`, `setActiveTab`, `topFunction` | Side menu, tabs, scroll to top. |
-| Topic bar | overflow detection + `setOpen()` | Shows the **+** button only when pills overflow; it rotates into **×** while open. The panel closes on a pill tap, an outside tap or Esc. |
+| Topic bar / dock | overflow detection + `setOpen()`; dock assembly on `DOMContentLoaded` | Shows the **+** button only when pills overflow; it rotates into **×** while open. The panel closes on a pill tap, an outside tap or Esc. |
 | Active chip | `syncChipsToQuery` | Rings and centres the chip that matches the current query. |
 | Skeleton | `tkShowSkeleton`, `tkHideSkeleton` | With a 10 s safety timeout. |
 | Rich cards | `tkEnrichResults`, `tkEnrichCard` | See [§5](#5-flow-rich-result-cards). |

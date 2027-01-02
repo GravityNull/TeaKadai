@@ -30,7 +30,7 @@ TeaKadai is a lightweight Progressive Web App (about 1 MB) that brings together 
 | 📰 | **Rich news cards** | Site icon, publication name, how long ago it was published, a red **NEW** badge for fresh stories, the full headline, a clean summary and the author. |
 | 📖 | **Reader view** | Tap a story and read it inside the app: no ads, pop-ups or trackers. Adjustable text size, follows dark mode, and there's always an "Open original" link. |
 | 🗂️ | **Bottom tabs** | Tamil · Tech · Cinema · World · Market. |
-| 🏷️ | **Floating topic bar** | 15 one-tap topics (#இன்று, #JustIn, AI News, Gaming, Movies, OTT, Cricket, Election, #தேர்தல், Politics, #தமிழகம், #சென்னை, வானிலை, அறிக்கை, #கொரோனா). The **+** button shows them all (it turns into **×** to close). |
+| 🏷️ | **Bottom dock** | One row above the tabs: **share** · topic pills · **+** · **live time**. The pills are 15 one-tap topics (#இன்று, #JustIn, AI News, Gaming, Movies, OTT, Cricket, Election, #தேர்தல், Politics, #தமிழகம், #சென்னை, வானிலை, அறிக்கை, #கொரோனா). The **+** opens all of them in a panel above the row (it turns into **×** to close). |
 | 🔎 | **Source filters** | All results, Federal, Vikatan, The Hindu, News18, NDTV and more, wrapped onto rows (no sideways scrolling). |
 | 🌗 | **Dark mode** | Follows the phone's setting until you choose. Applied before the first paint (no white flash), switches with a circular reveal, and stays in sync across tabs. |
 | 📲 | **Installable PWA** | Add to home screen; works offline with a lite fallback page. |
