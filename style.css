@@ -491,6 +491,26 @@ body.nav-open::before {
   text-align: center;
 }
 
+/* Ribbon + icon: turns 45deg into a close (x) while the panel is open */
+.ribbon .accordion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.accordion__icon {
+  font-size: 16px;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  transition: transform var(--transition), background var(--transition);
+}
+.accordion:hover .accordion__icon { background: rgba(255,255,255,.32); }
+.accordion[aria-expanded="true"] .accordion__icon { transform: rotate(45deg); }
+
 .panel {
   padding: 0 10px;
   max-height: 0;
