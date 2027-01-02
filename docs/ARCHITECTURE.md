@@ -91,7 +91,8 @@ flowchart TB
 | Skeleton | `#tkSkeleton` | Placeholder cards until the first results arrive. |
 | Bottom dock | `.tk-dock`, built by `script.js` from the share widget, `<nav class="power">`, `.tk-tags-toggle` and `#clockDisplay` | One row: **[share] [topic pills] [+] [live time]**. The pill bar is absolutely placed in the gap between the buttons, and the **+** opens it as a panel above the whole row (the button becomes **×**). The clock shows time over date. Main page only. |
 | Bottom tabs | `<nav class="header">` | Tamil · Tech · Cinema · World · Market. |
-| Side menu | `#mySidenav` → `<iframe src="/sidenav.html">` | An iframe, not `<embed>`, so it works in every browser and in the VS Code preview. |
+| Side menu | `#tkMenu`, built by `script.js` (`TK_UNIFIED_MENU`) | One drawer: ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook, About, Fork / Blog. Replaces `#mySidenav` on the home and search pages. |
+| Old side menu | `#mySidenav` → `<iframe src="/sidenav.html">` | Still used by the older pages (no theme button). An iframe, not `<embed>`, so it works in every browser. |
 
 The inline `<head>` script does three things before anything renders:
 
@@ -104,7 +105,7 @@ The inline `<head>` script does three things before anything renders:
 | Area | Key functions | Purpose |
 |---|---|---|
 | Theme | `applyTheme`, `toggleDarkMode` | Circular View-Transition reveal; syncs tabs and the side menu via the `storage` event. |
-| Navigation | `openNav`, `closeNav`, `setActiveTab`, `topFunction` | Side menu, tabs, scroll to top. |
+| Navigation | `openNav`, `closeNav`, `setActiveTab`, `topFunction` | Side menu (opens `#tkMenu` when it exists, else the old iframe menu), tabs, scroll to top. |
 | Topic bar / dock | overflow detection + `setOpen()`; dock assembly on `DOMContentLoaded` | Shows the **+** button only when pills overflow; it rotates into **×** while open. The panel closes on a pill tap, an outside tap or Esc. |
 | Active chip | `syncChipsToQuery` | Rings and centres the chip that matches the current query. |
 | Skeleton | `tkShowSkeleton`, `tkHideSkeleton` | With a 10 s safety timeout. |

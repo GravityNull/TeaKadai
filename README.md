@@ -93,7 +93,7 @@ TeaKadai/
 ├── index.html            Main app: header, tabs, topic bar, search, skeleton, Google CSE callbacks
 ├── style.css             Design system + every component (shared by all pages)
 ├── script.js             Theme, navigation, topic bar, rich cards, reader view hooks
-├── sidenav.html          Side-menu content (loaded in an <iframe>)
+├── sidenav.html          Old side-menu content (iframe), still used by the older pages
 ├── offline.js            Service worker: network-first, offline fallback → lite.html
 ├── manifest.json         PWA manifest (name, icons, colours)
 │
@@ -121,11 +121,11 @@ Every new feature has an off switch. They are all either one-line constants in [
 |---|---|---|---|
 | `TK_READER_ENDPOINT` | `script.js` | `''` (off) | Relay URL. **Empty = reader view and its header toggle are hidden; links open as before.** |
 | `TK_RICH_RESULTS` | `script.js` | `true` | `false` = Google's standard result cards. |
-| `TK_SETTINGS_MENU` | `script.js` | `true` | Gear button in the header that opens the settings panel (dark mode, reader mode, Live on X, donate). `false` = the separate dark-mode and reader buttons come back in the header. |
-| `TK_X_LIST_URL` | `script.js` | the curated X list | Where the settings panel's **Live on X** row links to. |
-| `TK_DONATE_URL` | `script.js` | `''` | Donation page. Empty shows **Support TeaKadai** as "Soon"; set a link to turn it on. |
+| `TK_UNIFIED_MENU` | `script.js` | `true` | The ☰ button opens one drawer with the ads-free ribbon, quick actions (dark mode, reader mode, Live on X, donate), Facebook, About and Fork / Blog. Used on the home and search pages; older pages keep `sidenav.html`. `false` = the old side menu and the separate dark-mode and reader buttons in the header come back. |
+| `TK_X_LIST_URL` | `script.js` | the curated X list | Where the menu's **Live on X** tile links to. |
+| `TK_DONATE_URL` | `script.js` | `''` | Donation page. Empty shows the **Support us** tile as "Soon"; set a link to turn it on. |
 | `tk-reader-endpoint` | localStorage | unset | Turns reader view on **for this device only**, for testing before enabling it for everyone. |
-| `tk-reader` | localStorage | unset | `off` / `on`: the reader mode switch (settings panel) stores the user's choice here. |
+| `tk-reader` | localStorage | unset | `off` / `on`: the menu's reader mode switch stores the user's choice here. |
 | `tk-reader-size` | localStorage | `1` | Reader text size step (0–4). |
 | `tk-theme` | localStorage | unset | `dark` / `light`; unset follows the OS. |
 | `ALLOWED_ORIGINS` | `worker/wrangler.toml` | site origins | Which websites may use the relay. |
