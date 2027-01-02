@@ -634,7 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '<aside class="tk-menu__panel" role="dialog" aria-modal="true" aria-labelledby="tkMenuTitle" tabindex="-1">' +
       '<header class="tk-menu__head">' +
         '<img class="tk-menu__logo" src="' + TK_LOGO + '" alt="" width="42" height="42">' +
-        '<span class="tk-menu__titles"><h2 id="tkMenuTitle">GravityNull Teakadai</h2><small>Tamil flash news · 100% ad-free</small></span>' +
+        '<span class="tk-menu__titles"><h2 id="tkMenuTitle">GravityNull Teakadai</h2></span>' +
         '<button type="button" class="tk-menu__close" data-close aria-label="Close menu">' + mi('close') + '</button>' +
       '</header>' +
       '<div class="tk-menu__body">' +
@@ -886,9 +886,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ---------- Source filter: [All results] [Choose source ▾] ---------- */
 // Google renders one tab per source (Federal, Vikatan, ...). We keep the
-// first ("All results") as a pill, hide the rest, and offer them in a native
-// <select>. Choosing an option clicks Google's own (hidden) tab, so search
-// behaviour is unchanged. Called on every results render; safe to repeat.
+// first ("All results") as a pill, hide the rest, and offer them in a small
+// custom dropdown (button + popover list, with an initial badge per source).
+// Picking one clicks Google's own (hidden) tab, so search behaviour is
+// unchanged. Called on every results render; safe to repeat.
+const TK_SRC_TONES = ['#e53935', '#8e24aa', '#3949ab', '#039be5', '#00897b', '#7cb342', '#fb8c00', '#6d4c41', '#d81b60', '#5e35b1'];
+function tkSourceTone(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return TK_SRC_TONES[h % TK_SRC_TONES.length];
+}
+
 function tkSyncSourcePicker() {
   const area = document.querySelector('.gsc-control-cse .gsc-refinementsArea');
   if (!area) return;
@@ -900,20 +908,7 @@ function tkSyncSourcePicker() {
 
   let wrap = area.querySelector('.tk-source');
   if (!wrap) {
-    wrap = document.createElement('label');
-    wrap.className = 'tk-source';
-    const sel = document.createElement('select');
-    sel.setAttribute('aria-label', 'Filter by news source');
-    sel.addEventListener('change', () => {
-      const current = Array.from(area.querySelectorAll('.gsc-refinementHeader'));
-      const target = sel.value ? current.find(h => label(h) === sel.value) : current[0];
-      if (target) target.click();
-    });
-    const chev = document.createElement('i');
-    chev.className = 'material-icons';
-    chev.setAttribute('aria-hidden', 'true');
-    chev.textContent = 'expand_more';
-    wrap.append(sel, chev);
+    wrap = tkBuildSourcePicker(area, label);
     // Google swaps in fresh tabs and flips their classes when a source is
     // picked: re-sync (at most once per frame). The sync below only writes
     // when something differs, so its own changes don't re-trigger this.
@@ -927,18 +922,135 @@ function tkSyncSourcePicker() {
   // keep the dropdown right after "All results", even if Google re-rendered
   if (all.nextElementSibling !== wrap) all.after(wrap);
 
-  const sel = wrap.querySelector('select');
+  const list = wrap.querySelector('.tk-source__list');
   const names = sources.map(label);
-  if (sel.dataset.names !== names.join('|')) {
-    sel.textContent = '';
-    sel.add(new Option('Choose source', ''));
-    names.forEach(n => sel.add(new Option(n, n)));
-    sel.dataset.names = names.join('|');
+  if (list.dataset.names !== names.join('|')) {
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const item = (value, name, badge, tone) =>
+      '<li role="option" tabindex="-1" class="tk-source__opt" data-value="' + esc(value) + '" aria-selected="false">' +
+        '<span class="tk-source__badge" style="--tone:' + tone + '">' + badge + '</span>' +
+        '<span class="tk-source__name">' + esc(name) + '</span>' +
+        '<i class="material-icons tk-source__tick" aria-hidden="true">check</i>' +
+      '</li>';
+    list.innerHTML =
+      item('', 'All sources', '<i class="material-icons" aria-hidden="true">apps</i>', 'var(--color-primary-d)') +
+      names.map(n => item(n, n, esc(n.charAt(0).toUpperCase()), tkSourceTone(n))).join('');
+    list.dataset.names = names.join('|');
   }
   sources.forEach(h => { if (!h.classList.contains('tk-src-hidden')) h.classList.add('tk-src-hidden'); });
 
   const active = area.querySelector('.gsc-refinementhActive');
   const chosen = active && active !== all ? label(active) : '';
-  if (sel.value !== chosen) sel.value = chosen;
-  if (wrap.classList.contains('is-active') !== !!chosen) wrap.classList.toggle('is-active');
+  if (wrap.dataset.value !== chosen || !wrap.dataset.synced) {
+    wrap.dataset.value = chosen;
+    wrap.dataset.synced = '1';
+    wrap.querySelector('.tk-source__label').textContent = chosen || 'Choose source';
+    const badge = wrap.querySelector('.tk-source__btn .tk-source__badge');
+    if (chosen) { badge.textContent = chosen.charAt(0).toUpperCase(); badge.style.setProperty('--tone', tkSourceTone(chosen)); badge.hidden = false; }
+    else badge.hidden = true;
+    wrap.classList.toggle('is-active', !!chosen);
+  }
+  list.querySelectorAll('.tk-source__opt').forEach(o => {
+    const sel = String(o.dataset.value === chosen);
+    if (o.getAttribute('aria-selected') !== sel) o.setAttribute('aria-selected', sel);
+  });
+}
+
+function tkBuildSourcePicker(area, label) {
+  const wrap = document.createElement('div');
+  wrap.className = 'tk-source';
+  wrap.innerHTML =
+    '<button type="button" class="tk-source__btn" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span class="tk-source__badge" hidden></span>' +
+      '<i class="material-icons tk-source__lead" aria-hidden="true">newspaper</i>' +
+      '<span class="tk-source__label">Choose source</span>' +
+      '<i class="material-icons tk-source__chev" aria-hidden="true">expand_more</i>' +
+    '</button>' +
+    '<div class="tk-source__pop" hidden>' +
+      '<p class="tk-source__title">Filter by source</p>' +
+      '<ul class="tk-source__list" role="listbox" aria-label="Filter by news source"></ul>' +
+    '</div>';
+  const btn = wrap.querySelector('.tk-source__btn');
+  const pop = wrap.querySelector('.tk-source__pop');
+  const list = wrap.querySelector('.tk-source__list');
+  const opts = () => Array.from(list.querySelectorAll('.tk-source__opt'));
+
+  function place() {
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(260, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    pop.style.left = left + 'px';
+    pop.style.width = w + 'px';
+    const below = window.innerHeight - r.bottom - 16;
+    const above = r.top - 16;
+    if (below < 220 && above > below) {           // not enough room: open upwards
+      pop.style.top = 'auto';
+      pop.style.bottom = (window.innerHeight - r.top + 6) + 'px';
+      pop.style.maxHeight = Math.min(360, above) + 'px';
+    } else {
+      pop.style.bottom = 'auto';
+      pop.style.top = (r.bottom + 6) + 'px';
+      pop.style.maxHeight = Math.min(360, below) + 'px';
+    }
+  }
+  function open() {
+    if (!pop.hidden) return;
+    pop.hidden = false;
+    place();
+    void pop.offsetWidth;
+    wrap.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    const cur = opts().find(o => o.getAttribute('aria-selected') === 'true') || opts()[0];
+    if (cur) {
+      cur.focus({ preventScroll: true });
+      list.scrollTop = Math.max(0, cur.offsetTop - list.clientHeight / 2);
+    }
+    document.addEventListener('pointerdown', outside, true);
+    window.addEventListener('resize', onMove);
+    window.addEventListener('scroll', onMove, true);
+  }
+  function close(focusBtn) {
+    if (pop.hidden) return;
+    wrap.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    pop.hidden = true;
+    document.removeEventListener('pointerdown', outside, true);
+    window.removeEventListener('resize', onMove);
+    window.removeEventListener('scroll', onMove, true);
+    if (focusBtn === true) btn.focus();
+  }
+  function outside(e) { if (!wrap.contains(e.target)) close(); }
+  // Page scrolls or resizes: keep the list under the button; close it once the button is off screen
+  function onMove(e) {
+    if (e && e.target && e.target.nodeType === 1 && pop.contains(e.target)) return;
+    const r = btn.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) close();
+    else place();
+  }
+  function pick(o) {
+    close(true);
+    const v = o.dataset.value;
+    const current = Array.from(area.querySelectorAll('.gsc-refinementHeader'));
+    const target = v ? current.find(h => label(h) === v) : current[0];
+    if (target) target.click();
+  }
+
+  btn.addEventListener('click', () => (pop.hidden ? open() : close(true)));
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+  });
+  list.addEventListener('click', e => { const o = e.target.closest('.tk-source__opt'); if (o) pick(o); });
+  list.addEventListener('keydown', e => {
+    const all = opts();
+    const i = all.indexOf(document.activeElement);
+    let next = null;
+    if (e.key === 'ArrowDown') next = all[Math.min(all.length - 1, i + 1)];
+    else if (e.key === 'ArrowUp') next = all[Math.max(0, i - 1)];
+    else if (e.key === 'Home') next = all[0];
+    else if (e.key === 'End') next = all[all.length - 1];
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (all[i]) pick(all[i]); return; }
+    else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') e.preventDefault(); close(e.key === 'Escape'); return; }
+    if (next) { e.preventDefault(); next.focus({ preventScroll: false }); }
+  });
+  return wrap;
 }

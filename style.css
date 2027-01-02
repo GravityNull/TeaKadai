@@ -1746,7 +1746,7 @@ body:has(.power.is-open) .tk-dock .a2a_floating_style { opacity: 1; pointer-even
 }
 
 /* ==================================================================
-   Source filter: [All results] [Choose source ▾]  (built by script.js)
+   Source filter: [All results] [Choose source ▾]  (custom dropdown, built by script.js)
    ================================================================== */
 /* Only "All results" (the first tab) stays visible; every source tab, including
    fresh copies Google swaps in after a pick, lives in the dropdown instead.
@@ -1754,48 +1754,104 @@ body:has(.power.is-open) .tk-dock .a2a_floating_style { opacity: 1; pointer-even
 .gsc-control-cse .gsc-refinementBlock:has(> .tk-source) > .gsc-refinementHeader:not(:first-child),
 .gsc-control-cse .gsc-refinementHeader.tk-src-hidden { display: none !important; }
 
-.tk-source {
-  position: relative;
-  flex: 0 1 auto;
+.tk-source { position: relative; flex: 0 1 auto; display: inline-flex; min-width: 0; }
+.tk-source__btn {
   display: inline-flex;
   align-items: center;
-  min-width: 0;
-}
-.tk-source select {
-  -webkit-appearance: none;
-  appearance: none;
-  max-width: 220px;
+  gap: 6px;
+  max-width: 230px;
+  min-height: 30px;
   margin: 0;
-  padding: 6px 32px 6px 14px;
+  padding: 4px 8px 4px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text);
   font: 600 12px/1.4 var(--font-primary);
-  text-overflow: ellipsis;
   cursor: pointer;
   box-shadow: var(--shadow-xs);
   transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
-.tk-source select:hover { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--border)); box-shadow: var(--shadow-sm); }
-.tk-source select:active { transform: scale(.97); }
-.tk-source select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.tk-source option { background: var(--surface); color: var(--text); }
-.tk-source .material-icons {
-  position: absolute;
-  right: 9px;
-  font-size: 18px;
-  color: var(--muted);
-  pointer-events: none;
-}
-/* A source is chosen: highlight like the active "All results" pill */
-.tk-source.is-active select {
-  border-color: transparent;
-  background: var(--brand-grad);
+.tk-source__btn:hover { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--border)); box-shadow: var(--shadow-sm); }
+.tk-source__btn:active { transform: scale(.97); }
+.tk-source__btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.tk-source__lead { font-size: 16px; color: var(--muted); }
+.tk-source__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-source__chev { font-size: 18px; color: var(--muted); transition: transform .2s var(--ease); }
+.tk-source.is-open .tk-source__chev { transform: rotate(180deg); }
+/* A source is chosen: brand pill with the source's badge in place of the icon */
+.tk-source.is-active .tk-source__btn { border-color: transparent; background: var(--brand-grad); color: #fff; box-shadow: var(--shadow-brand); }
+.tk-source.is-active .tk-source__lead { display: none; }
+.tk-source.is-active .tk-source__chev { color: #fff; }
+.tk-source.is-active .tk-source__btn .tk-source__badge { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
+
+/* Initial badge (also used in the list) */
+.tk-source__badge {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tone);
   color: #fff;
-  box-shadow: var(--shadow-brand);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
-.tk-source.is-active .material-icons { color: #fff; }
+.tk-source__badge[hidden] { display: none; }
+.tk-source__badge .material-icons { font-size: 13px; }
+
+/* Popover list */
+.tk-source__pop {
+  position: fixed;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(.98);
+  transform-origin: top left;
+  transition: opacity .16s ease, transform .18s var(--ease);
+}
+.tk-source__pop[hidden] { display: none; }
+.tk-source.is-open .tk-source__pop { opacity: 1; transform: none; }
+.tk-source__title {
+  margin: 4px 8px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tk-source__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+.tk-source__opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  transition: background-color .12s ease;
+}
+.tk-source__opt:hover, .tk-source__opt:focus-visible, .tk-source__opt:focus { background: var(--surface-2); }
+.tk-source__opt .tk-source__badge { width: 26px; height: 26px; font-size: 12px; }
+.tk-source__opt .tk-source__badge .material-icons { font-size: 16px; }
+.tk-source__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-source__tick { font-size: 18px; color: var(--color-primary-d); visibility: hidden; }
+.tk-source__opt[aria-selected="true"] { font-weight: 700; background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.tk-source__opt[aria-selected="true"] .tk-source__tick { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .tk-source__pop, .tk-source__chev { transition: none; } }
 
 /* ==========================================================================
    Google CSE mobile layout fixes
